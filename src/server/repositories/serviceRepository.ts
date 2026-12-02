@@ -121,6 +121,48 @@ export async function getPublishedServices(): Promise<ServiceItem[]> {
 }
 
 /**
+ * Retrieves published services grouped by 3P Philosophy Pillar (PROTECT, PERFORM, PRESERVE),
+ * ordered within each pillar by pillarOrder asc, then displayOrder asc.
+ */
+export async function getPublishedServicesByPillar(): Promise<{
+  PROTECT: ServiceItem[];
+  PERFORM: ServiceItem[];
+  PRESERVE: ServiceItem[];
+}> {
+  "use cache";
+  try {
+    cacheTag("published-services");
+  } catch {}
+
+  if (!prisma) {
+    throw new Error("Database client unavailable: cannot query published services without PostgreSQL connection.");
+  }
+
+  const dbServices = await prisma.service.findMany({
+    where: { status: "PUBLISHED" },
+    orderBy: [{ pillarOrder: "asc" }, { displayOrder: "asc" }, { title: "asc" }],
+  });
+
+  const grouped = {
+    PROTECT: [] as ServiceItem[],
+    PERFORM: [] as ServiceItem[],
+    PRESERVE: [] as ServiceItem[],
+  };
+
+  for (const srv of dbServices as unknown as ServiceItem[]) {
+    if (srv.pillarCategory === "PROTECT") {
+      grouped.PROTECT.push(srv);
+    } else if (srv.pillarCategory === "PRESERVE") {
+      grouped.PRESERVE.push(srv);
+    } else {
+      grouped.PERFORM.push(srv);
+    }
+  }
+
+  return grouped;
+}
+
+/**
  * Retrieves all services from PostgreSQL regardless of status.
  */
 export async function getAllServices(): Promise<ServiceItem[]> {
@@ -203,6 +245,16 @@ export async function createService(formData: ServiceFormData): Promise<ServiceI
       ? formData.displayOrder
       : (maxOrderAgg._max.displayOrder || 0) + 1;
 
+  const targetPillar = formData.pillarCategory || "PERFORM";
+  const maxPillarOrderAgg = await prisma.service.aggregate({
+    where: { pillarCategory: targetPillar },
+    _max: { pillarOrder: true },
+  });
+  const nextPillarOrder =
+    typeof formData.pillarOrder === "number"
+      ? formData.pillarOrder
+      : (maxPillarOrderAgg._max.pillarOrder || 0) + 1;
+
   const created = await prisma.service.create({
     data: {
       id: newId,
@@ -214,7 +266,10 @@ export async function createService(formData: ServiceFormData): Promise<ServiceI
       heroSubtext: formData.heroSubtext || formData.shortDesc.trim(),
       heroImage: formData.heroImage ? normalizePhotoUrl(formData.heroImage) : "/images/services/investment-advisory-hero.png",
       thumbnailImage: formData.thumbnailImage ? normalizePhotoUrl(formData.thumbnailImage) : "/images/services/investment-advisory.png",
+      thumbnailAlt: formData.thumbnailAlt ? formData.thumbnailAlt.trim() : null,
       iconName: formData.iconName || "LineChart",
+      pillarCategory: targetPillar,
+      pillarOrder: nextPillarOrder,
       benefits: (formData.benefits as any) || [],
       features: (formData.features as any) || [],
       processSteps: (formData.processSteps as any) || [],
@@ -283,7 +338,10 @@ export async function updateService(id: string, formData: Partial<ServiceFormDat
   if (formData.heroSubtext !== undefined) updateData.heroSubtext = formData.heroSubtext || null;
   if (formData.heroImage !== undefined) updateData.heroImage = formData.heroImage ? normalizePhotoUrl(formData.heroImage) : null;
   if (formData.thumbnailImage !== undefined) updateData.thumbnailImage = formData.thumbnailImage ? normalizePhotoUrl(formData.thumbnailImage) : null;
+  if (formData.thumbnailAlt !== undefined) updateData.thumbnailAlt = formData.thumbnailAlt ? formData.thumbnailAlt.trim() : null;
   if (formData.iconName !== undefined) updateData.iconName = formData.iconName || null;
+  if (formData.pillarCategory !== undefined) updateData.pillarCategory = formData.pillarCategory;
+  if (formData.pillarOrder !== undefined) updateData.pillarOrder = formData.pillarOrder;
   if (formData.benefits !== undefined) updateData.benefits = formData.benefits;
   if (formData.features !== undefined) updateData.features = formData.features;
   if (formData.processSteps !== undefined) updateData.processSteps = formData.processSteps;

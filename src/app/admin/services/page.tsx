@@ -23,6 +23,7 @@ export default function AdminServicesListPage() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "PUBLISHED" | "DRAFT" | "ARCHIVED">("ALL");
+  const [pillarFilter, setPillarFilter] = useState<"ALL" | "PROTECT" | "PERFORM" | "PRESERVE">("ALL");
   const [deleteModalId, setDeleteModalId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [actionMessage, setActionMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -93,6 +94,10 @@ export default function AdminServicesListPage() {
     .filter((s) => {
       if (statusFilter === "ALL") return true;
       return s.status === statusFilter;
+    })
+    .filter((s) => {
+      if (pillarFilter === "ALL") return true;
+      return (s.pillarCategory || "PERFORM") === pillarFilter;
     })
     .filter((s) => {
       if (!searchTerm) return true;
@@ -169,9 +174,18 @@ export default function AdminServicesListPage() {
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <Filter className="w-4 h-4 text-[#B08D57]" />
-          <span className="text-xs text-[#172B46]/70 font-medium">Filter:</span>
+          <select
+            value={pillarFilter}
+            onChange={(e) => setPillarFilter(e.target.value as any)}
+            className="px-3 py-1.5 bg-[#F7F5F0] border border-[#E5DFD5] text-xs font-semibold text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+          >
+            <option value="ALL">All Pillars</option>
+            <option value="PROTECT">PROTECT</option>
+            <option value="PERFORM">PERFORM</option>
+            <option value="PRESERVE">PRESERVE</option>
+          </select>
           {(["ALL", "PUBLISHED", "DRAFT", "ARCHIVED"] as const).map((status) => (
             <button
               key={status}
@@ -212,6 +226,7 @@ export default function AdminServicesListPage() {
                   <th className="py-3 px-4 w-12 text-center">#</th>
                   <th className="py-3 px-4 w-20">Preview</th>
                   <th className="py-3 px-4">Service Details</th>
+                  <th className="py-3 px-4">3P Pillar</th>
                   <th className="py-3 px-4">Public URL</th>
                   <th className="py-3 px-4 text-center">Status</th>
                   <th className="py-3 px-4 text-right">Actions</th>
@@ -250,6 +265,13 @@ export default function AdminServicesListPage() {
                       <p className="text-xs text-[#172B46]/70 line-clamp-1 font-light max-w-md">
                         {service.shortDesc}
                       </p>
+                    </td>
+
+                    <td className="py-4 px-4 whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-[10px] font-bold uppercase tracking-wider bg-[#FAF8F5] border border-[#B08D57]/40 text-[#172B46]">
+                        <span className="text-[#B08D57]">{service.pillarCategory || "PERFORM"}</span>
+                        <span className="text-[#172B46]/40">#{service.pillarOrder ?? 0}</span>
+                      </span>
                     </td>
 
                     <td className="py-4 px-4">

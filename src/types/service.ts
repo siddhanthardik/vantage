@@ -1,4 +1,5 @@
 export type ServiceStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+export type ServicePillar = "PROTECT" | "PERFORM" | "PRESERVE";
 
 export interface ServiceBenefit {
   title: string;
@@ -36,7 +37,10 @@ export interface ServiceItem {
   heroSubtext?: string | null;
   heroImage?: string | null;
   thumbnailImage?: string | null;
+  thumbnailAlt?: string | null;
   iconName?: string | null;
+  pillarCategory: ServicePillar;
+  pillarOrder: number;
   benefits?: ServiceBenefit[] | null;
   features?: ServiceFeature[] | null;
   processSteps?: ServiceProcessStep[] | null;
@@ -62,7 +66,10 @@ export interface ServiceFormData {
   heroSubtext?: string;
   heroImage?: string;
   thumbnailImage?: string;
+  thumbnailAlt?: string;
   iconName?: string;
+  pillarCategory?: ServicePillar;
+  pillarOrder?: number;
   benefits?: ServiceBenefit[];
   features?: ServiceFeature[];
   processSteps?: ServiceProcessStep[];

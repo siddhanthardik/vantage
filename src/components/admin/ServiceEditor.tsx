@@ -16,7 +16,7 @@ import {
   ImageIcon,
   Sparkles,
 } from "lucide-react";
-import { ServiceItem, ServiceFormData, ServiceBenefit, ServiceProcessStep } from "@/types/service";
+import { ServiceItem, ServiceFormData, ServiceBenefit, ServiceProcessStep, ServicePillar } from "@/types/service";
 import MediaPickerModal from "./MediaPickerModal";
 import { normalizePhotoUrl } from "@/lib/team/formatters";
 
@@ -71,7 +71,10 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
     heroSubtext: initialData?.heroSubtext || "",
     heroImage: initialData?.heroImage || "/images/services/investment-advisory-hero.png",
     thumbnailImage: initialData?.thumbnailImage || "/images/services/investment-advisory.png",
+    thumbnailAlt: initialData?.thumbnailAlt || "",
     iconName: initialData?.iconName || "LineChart",
+    pillarCategory: initialData?.pillarCategory || "PERFORM",
+    pillarOrder: initialData?.pillarOrder ?? 1,
     benefits: initialData?.benefits || [
       { title: "Goal-Oriented", description: "Invest with a clear purpose and measurable outcomes.", icon: "Target" },
       { title: "Institutional Rigor", description: "Evidence-based asset allocation and risk management.", icon: "TrendingUp" },
@@ -419,21 +422,62 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                  Display Order
+                  3P Philosophy Pillar *
+                </label>
+                <select
+                  value={formData.pillarCategory || "PERFORM"}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, pillarCategory: e.target.value as ServicePillar });
+                  }}
+                  className="w-full px-3.5 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm font-semibold text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                >
+                  <option value="PROTECT">PROTECT (Safeguard)</option>
+                  <option value="PERFORM">PERFORM (Capital Work)</option>
+                  <option value="PRESERVE">PRESERVE (Future)</option>
+                </select>
+                <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
+                  Homepage section grouping.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                  Pillar Order
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={formData.pillarOrder ?? 1}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, pillarOrder: parseInt(e.target.value) || 0 });
+                  }}
+                  className="w-full px-3.5 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                />
+                <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
+                  Order within chosen pillar.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                  Menu Order
                 </label>
                 <input
                   type="number"
                   value={formData.displayOrder}
-                  onChange={(e) =>
-                    setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 1 })
-                  }
-                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 1 });
+                  }}
+                  className="w-full px-3.5 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
                 />
                 <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
-                  Lower numbers appear first on the homepage and menu.
+                  Global menu &amp; /services order.
                 </p>
               </div>
 
@@ -443,8 +487,11 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
                 </label>
                 <select
                   value={formData.iconName || "LineChart"}
-                  onChange={(e) => setFormData({ ...formData, iconName: e.target.value })}
-                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, iconName: e.target.value });
+                  }}
+                  className="w-full px-3.5 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
                 >
                   {AVAILABLE_ICONS.map((icon) => (
                     <option key={icon} value={icon}>
@@ -453,7 +500,7 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
                   ))}
                 </select>
                 <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
-                  Fine-line gold Lucide icon for cards and highlights.
+                  Icon for detail highlights.
                 </p>
               </div>
 
@@ -463,13 +510,14 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
                 </label>
                 <select
                   value={formData.status}
-                  onChange={(e) =>
-                    setFormData({ ...formData, status: e.target.value as "DRAFT" | "PUBLISHED" })
-                  }
-                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, status: e.target.value as "DRAFT" | "PUBLISHED" });
+                  }}
+                  className="w-full px-3.5 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
                 >
-                  <option value="DRAFT">Draft (Hidden from public visitors)</option>
-                  <option value="PUBLISHED">Published (Active on site & menu)</option>
+                  <option value="DRAFT">Draft (Hidden)</option>
+                  <option value="PUBLISHED">Published (Live)</option>
                 </select>
               </div>
             </div>
@@ -526,6 +574,21 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
                   <p className="text-[11px] text-[#172B46]/60 font-light">
                     Select an authentic curated photo from the media library or paste a custom URL.
                   </p>
+                  <div className="pt-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
+                      Card Image Alt Text
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.thumbnailAlt || ""}
+                      onChange={(e) => {
+                        setIsDirty(true);
+                        setFormData({ ...formData, thumbnailAlt: e.target.value });
+                      }}
+                      placeholder={formData.title ? `${formData.title} — Vantage Wealth` : "Descriptive alt text for accessibility"}
+                      className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -878,10 +941,14 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
         onClose={() => setImagePickerTarget(null)}
         onSelect={(media) => {
           if (imagePickerTarget) {
+            setIsDirty(true);
             const canonicalUrl = normalizePhotoUrl(media.url);
             setFormData((prev) => ({
               ...prev,
               [imagePickerTarget]: canonicalUrl,
+              ...(imagePickerTarget === "thumbnailImage" && media.altText
+                ? { thumbnailAlt: media.altText }
+                : {}),
               ...(imagePickerTarget === "heroImage" && !prev.ogImage ? { ogImage: canonicalUrl } : {}),
             }));
           }

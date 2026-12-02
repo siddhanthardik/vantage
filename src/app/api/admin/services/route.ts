@@ -29,6 +29,24 @@ export async function POST(req: NextRequest) {
     if (!body.shortDesc || !body.shortDesc.trim()) {
       return NextResponse.json({ error: "Short description is required." }, { status: 400 });
     }
+    if (
+      body.pillarCategory !== undefined &&
+      !["PROTECT", "PERFORM", "PRESERVE"].includes(body.pillarCategory)
+    ) {
+      return NextResponse.json(
+        { error: "Invalid pillarCategory. Must be PROTECT, PERFORM, or PRESERVE." },
+        { status: 400 }
+      );
+    }
+    if (
+      body.pillarOrder !== undefined &&
+      (typeof body.pillarOrder !== "number" || !Number.isInteger(body.pillarOrder) || body.pillarOrder < 0)
+    ) {
+      return NextResponse.json(
+        { error: "pillarOrder must be a non-negative integer." },
+        { status: 400 }
+      );
+    }
 
     const created = await createService(body);
     await revalidateServiceCache(created.slug);

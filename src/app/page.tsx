@@ -5,54 +5,39 @@ import {
   ArrowRight,
   TrendingUp,
   ShieldCheck,
-  Target,
-  Users,
   CheckCircle2,
   Calendar,
-  LineChart,
   Sprout,
-  Layers,
-  Briefcase,
-  FileText,
-  Compass,
 } from "lucide-react";
 import SectionKicker from "@/components/ui/SectionKicker";
 import {
-  getPublishedServices,
+  getPublishedServicesByPillar,
   getBusinessSettings,
   DEFAULT_BUSINESS_SETTINGS,
 } from "@/server/repositories/serviceRepository";
 import { ServiceItem, BusinessSettingsData } from "@/types/service";
 
-// Icon resolution helper for dynamic service cards
-function getServiceIcon(iconName?: string | null) {
-  switch (iconName) {
-    case "ShieldCheck":
-      return ShieldCheck;
-    case "FileText":
-      return FileText;
-    case "Briefcase":
-      return Briefcase;
-    case "Sprout":
-      return Sprout;
-    case "Target":
-      return Target;
-    case "Layers":
-      return Layers;
-    case "Users":
-      return Users;
-    case "Compass":
-      return Compass;
-    case "TrendingUp":
-    default:
-      return TrendingUp;
-  }
+function getServiceCardImage(service: ServiceItem): string {
+  return (
+    service.thumbnailImage ||
+    service.heroImage ||
+    "/images/services/investment-advisory.png"
+  );
+}
+
+function getServiceCardAlt(service: ServiceItem): string {
+  return service.thumbnailAlt || service.title;
 }
 
 async function HomeServicesGrid() {
-  let services: ServiceItem[] = [];
+  let grouped: {
+    PROTECT: ServiceItem[];
+    PERFORM: ServiceItem[];
+    PRESERVE: ServiceItem[];
+  };
+
   try {
-    services = await getPublishedServices();
+    grouped = await getPublishedServicesByPillar();
   } catch (err) {
     console.error("Database connection failure loading published services:", err);
     return (
@@ -65,8 +50,11 @@ async function HomeServicesGrid() {
     );
   }
 
+  const totalCount =
+    grouped.PROTECT.length + grouped.PERFORM.length + grouped.PRESERVE.length;
+
   // An empty PostgreSQL result must strictly remain an empty result
-  if (services.length === 0) {
+  if (totalCount === 0) {
     return (
       <div className="text-center py-12 px-6 bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm max-w-xl mx-auto space-y-2">
         <p className="text-sm font-semibold text-[#172B46]">No Published Services Available</p>
@@ -77,93 +65,186 @@ async function HomeServicesGrid() {
     );
   }
 
-  // Custom CTA labels per service architecture
-  const ctaLabels: Record<string, string> = {
-    "risk-management-insurance": "Explore Protection Solutions",
-    "investment-solutions": "Explore Investment Solutions",
-    "tax-advisory": "Explore Tax Solutions",
-    "strategic-financing": "Explore Financing Solutions",
-    "retirement-planning": "Plan Your Retirement",
-    "ongoing-portfolio-reviews": "Understand Our Review Process",
-    "portfolio-reviews": "Understand Our Review Process",
-  };
-
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-      {services.slice(0, 6).map((service, idx) => {
-        const ServiceIcon = getServiceIcon(service.iconName);
-        const cardImage =
-          service.thumbnailImage ||
-          service.heroImage ||
-          "/images/services/investment-advisory.png";
-        const ctaText = ctaLabels[service.slug] || "Explore Service";
-
-        return (
-          <div
-            key={service.id || service.slug}
-            className="bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm hover:border-[#B08D57] hover:shadow-lg transition-all duration-300 flex flex-col justify-between group overflow-hidden h-full"
-          >
-            <div>
-              <div className="relative w-full h-48 bg-[#F7F5F0] overflow-hidden shrink-0">
-                <Image
-                  src={cardImage}
-                  alt={service.title}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute top-3 left-3 bg-[#172B46]/90 backdrop-blur-xs text-[#FFFFFF] text-[11px] font-semibold px-2.5 py-1 rounded-xs uppercase tracking-wider">
-                  0{idx + 1}
-                </div>
-              </div>
-
-              <div className="p-6 sm:p-7 space-y-3">
-                <div className="text-[#B08D57]">
-                  <ServiceIcon className="w-6 h-6 stroke-[1.5]" />
-                </div>
-
-                <h3 className="text-[18px] sm:text-[20px] font-semibold text-[#172B46] group-hover:text-[#B08D57] transition-colors leading-snug min-h-[3rem] flex items-center">
-                  {service.title}
-                </h3>
-
-                <p className="text-[14px] text-[#172B46]/75 font-normal leading-relaxed min-h-[4rem] line-clamp-3">
-                  {service.shortDesc}
-                </p>
-              </div>
-            </div>
-
-            <div className="p-6 sm:p-7 pt-0">
-              <Link
-                href={`/services/${service.slug}`}
-                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#172B46] group-hover:text-[#B08D57] transition-colors pt-4 border-t border-[#E5DFD5]/40 w-full"
-              >
-                <span>{ctaText}</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#B08D57] group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
+    <div className="space-y-14">
+      {/* 1. PROTECT — Wide Horizontal Feature Card(s) */}
+      {grouped.PROTECT.length > 0 && (
+        <div className="space-y-5">
+          <div className="flex items-center gap-4">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#B08D57] shrink-0">
+              Protect
+            </span>
+            <div className="h-[1px] bg-[#E5DFD5] flex-1" />
           </div>
-        );
-      })}
+
+          <div className="space-y-6">
+            {grouped.PROTECT.map((service) => (
+              <Link
+                key={service.id || service.slug}
+                href={`/services/${service.slug}`}
+                className="group grid grid-cols-1 md:grid-cols-12 bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm hover:border-[#B08D57] hover:shadow-md transition-all duration-300 overflow-hidden"
+              >
+                <div className="md:col-span-6 relative w-full h-60 sm:h-72 md:h-full md:min-h-[280px] bg-[#FAF8F5] overflow-hidden">
+                  <Image
+                    src={getServiceCardImage(service)}
+                    alt={getServiceCardAlt(service)}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+
+                <div className="md:col-span-6 p-7 sm:p-10 flex flex-col justify-center space-y-4">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B08D57]">
+                    Protect
+                  </span>
+                  <h3 className="text-[22px] sm:text-[26px] font-semibold text-[#172B46] group-hover:text-[#B08D57] transition-colors leading-snug">
+                    {service.title}
+                  </h3>
+                  <p className="text-[15px] text-[#172B46]/80 font-normal leading-relaxed">
+                    {service.shortDesc}
+                  </p>
+                  <div className="pt-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#B08D57] group-hover:text-[#172B46] transition-colors">
+                      <span>Explore Solutions</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 2. PERFORM — Three Equal Image Cards in One Desktop Row */}
+      {grouped.PERFORM.length > 0 && (
+        <div className="space-y-5">
+          <div className="flex items-center gap-4">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#B08D57] shrink-0">
+              Perform
+            </span>
+            <div className="h-[1px] bg-[#E5DFD5] flex-1" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8">
+            {grouped.PERFORM.map((service) => (
+              <Link
+                key={service.id || service.slug}
+                href={`/services/${service.slug}`}
+                className="group bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm hover:border-[#B08D57] hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden h-full"
+              >
+                <div className="relative w-full aspect-[16/10] bg-[#FAF8F5] overflow-hidden shrink-0">
+                  <Image
+                    src={getServiceCardImage(service)}
+                    alt={getServiceCardAlt(service)}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+
+                <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="space-y-2.5">
+                    <h3 className="text-[18px] sm:text-[20px] font-semibold text-[#172B46] group-hover:text-[#B08D57] transition-colors leading-snug">
+                      {service.title}
+                    </h3>
+                    <p className="text-[14px] text-[#172B46]/75 font-normal leading-relaxed line-clamp-3">
+                      {service.shortDesc}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-[#E5DFD5]/60">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#B08D57] group-hover:text-[#172B46] transition-colors">
+                      <span>Explore Solutions</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 3. PRESERVE — Two Equal-Width Image Cards */}
+      {grouped.PRESERVE.length > 0 && (
+        <div className="space-y-5">
+          <div className="flex items-center gap-4">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#B08D57] shrink-0">
+              Preserve
+            </span>
+            <div className="h-[1px] bg-[#E5DFD5] flex-1" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-8">
+            {grouped.PRESERVE.map((service) => (
+              <Link
+                key={service.id || service.slug}
+                href={`/services/${service.slug}`}
+                className="group bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm hover:border-[#B08D57] hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden h-full"
+              >
+                <div className="relative w-full aspect-[16/9] bg-[#FAF8F5] overflow-hidden shrink-0">
+                  <Image
+                    src={getServiceCardImage(service)}
+                    alt={getServiceCardAlt(service)}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+
+                <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="space-y-2.5">
+                    <h3 className="text-[20px] sm:text-[22px] font-semibold text-[#172B46] group-hover:text-[#B08D57] transition-colors leading-snug">
+                      {service.title}
+                    </h3>
+                    <p className="text-[14px] sm:text-[15px] text-[#172B46]/75 font-normal leading-relaxed">
+                      {service.shortDesc}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-[#E5DFD5]/60">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#B08D57] group-hover:text-[#172B46] transition-colors">
+                      <span>Explore Solutions</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Final CTA Below All Three Pillars */}
+      <div className="text-center pt-2">
+        <Link
+          href="/services"
+          className="inline-flex items-center gap-2 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] px-7 py-3.5 rounded-sm text-xs font-bold uppercase tracking-wider transition-all duration-300 shadow-sm group"
+        >
+          <span>EXPLORE ALL OUR SERVICES</span>
+          <ArrowRight className="w-4 h-4 text-[#C9A975] group-hover:translate-x-1 transition-transform" />
+        </Link>
+      </div>
     </div>
   );
 }
 
 function HomeServicesFallback() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-pulse">
-      {[1, 2, 3, 4, 5, 6].map((i) => (
-        <div
-          key={i}
-          className="bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm p-6 space-y-4 h-80 flex flex-col justify-between"
-        >
-          <div className="space-y-3">
-            <div className="w-full h-36 bg-[#E5DFD5]/60 rounded-xs" />
-            <div className="w-2/3 h-5 bg-[#E5DFD5]/80 rounded-xs" />
-            <div className="w-full h-3 bg-[#E5DFD5]/50 rounded-xs" />
-          </div>
-          <div className="w-1/3 h-4 bg-[#E5DFD5]/70 rounded-xs" />
-        </div>
-      ))}
+    <div className="space-y-12 animate-pulse">
+      <div className="h-64 bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-80 bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm" />
+        ))}
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
+        {[1, 2].map((i) => (
+          <div key={i} className="h-80 bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm" />
+        ))}
+      </div>
     </div>
   );
 }
@@ -470,11 +551,11 @@ export default async function HomePage() {
             </SectionKicker>
 
             <h2 className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.2]">
-              A Connected Approach to Your Financial Needs.
+              Solutions That Work Together.
             </h2>
 
             <p className="text-[16px] text-[#172B46]/80 font-normal max-w-2xl mx-auto leading-relaxed">
-              Your financial decisions are interconnected. Investment choices influence taxation, borrowing affects liquidity, and protection needs influence long-term financial security. Vantage Wealth brings these elements together through an integrated suite of financial solutions.
+              Explore our services through the three pillars of your financial well-being.
             </p>
           </div>
 
