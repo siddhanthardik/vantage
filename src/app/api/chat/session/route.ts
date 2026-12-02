@@ -131,6 +131,9 @@ export async function GET(request: NextRequest) {
 
     return response;
   } catch (err: any) {
+    if (err?.digest === "NEXT_PRERENDER_INTERRUPTED") {
+      throw err;
+    }
     console.error("Chat session initialization error:", err);
     return NextResponse.json(
       {
