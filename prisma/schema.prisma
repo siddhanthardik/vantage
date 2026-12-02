@@ -302,6 +302,12 @@ model BusinessSettings {
   aboutImagePosition    String   @default("object-center")
   aboutPublished        Boolean  @default(true)
 
+  // WhatsApp Floating Contact Widget Configuration
+  whatsappEnabled       Boolean  @default(false)
+  whatsappUrl           String   @default("")
+  whatsappMessage       String   @default("") @db.Text
+  whatsappTooltip       String   @default("Chat with us on WhatsApp")
+
   updatedAt         DateTime @updatedAt
 }
 

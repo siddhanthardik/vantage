@@ -135,8 +135,8 @@ export function NavFooterFallback() {
         </div>
       </div>
 
-      <div className="border-t border-[#E5DFD5] py-6 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-[#172B46]/70 gap-4">
+      <div className="border-t border-[#E5DFD5] py-6 pb-20 sm:pb-6 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-[#172B46]/70 gap-4 sm:px-16">
           <div>
             &copy; {currentYear} Vantage Wealth. All rights reserved.
           </div>

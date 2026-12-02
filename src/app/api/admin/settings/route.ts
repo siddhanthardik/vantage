@@ -3,6 +3,7 @@ import { revalidateTag, revalidatePath } from "next/cache";
 import { requireAdminAuth } from "@/lib/auth/guard";
 import { getBusinessSettings, updateBusinessSettings } from "@/server/repositories/serviceRepository";
 import { logAuditEvent } from "@/lib/security/audit";
+import { isValidWhatsAppUrl } from "@/lib/whatsapp";
 
 export async function GET() {
   const auth = await requireAdminAuth();
@@ -27,7 +28,40 @@ export async function PUT(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const updated = await updateBusinessSettings(body);
+
+    const rawWhatsappUrl =
+      typeof body.whatsappUrl === "string" ? body.whatsappUrl.trim() : "";
+    const whatsappEnabled = Boolean(body.whatsappEnabled);
+
+    if (rawWhatsappUrl && !isValidWhatsAppUrl(rawWhatsappUrl)) {
+      return NextResponse.json(
+        {
+          error:
+            "Invalid WhatsApp destination URL. Use an https://wa.me/919XXXXXXXXX or valid https://api.whatsapp.com/send?phone=... link.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (whatsappEnabled && !isValidWhatsAppUrl(rawWhatsappUrl)) {
+      return NextResponse.json(
+        {
+          error:
+            "Please provide a valid WhatsApp destination URL (e.g. https://wa.me/919XXXXXXXXX) before enabling the widget.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const updated = await updateBusinessSettings({
+      ...body,
+      whatsappEnabled,
+      whatsappUrl: rawWhatsappUrl,
+      whatsappMessage:
+        typeof body.whatsappMessage === "string" ? body.whatsappMessage.trim() : "",
+      whatsappTooltip:
+        typeof body.whatsappTooltip === "string" ? body.whatsappTooltip.trim() : "",
+    });
 
     revalidateTag("business-settings", { expire: 0 });
     revalidatePath("/", "layout");

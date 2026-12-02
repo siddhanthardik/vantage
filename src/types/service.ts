@@ -138,4 +138,9 @@ export interface BusinessSettingsData {
   aboutImageAlt?: string;
   aboutImagePosition?: string;
   aboutPublished?: boolean;
+  // WhatsApp Floating Contact Widget
+  whatsappEnabled?: boolean;
+  whatsappUrl?: string;
+  whatsappMessage?: string;
+  whatsappTooltip?: string;
 }

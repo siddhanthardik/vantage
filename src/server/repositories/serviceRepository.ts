@@ -94,6 +94,10 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettingsData = {
   aboutImageAlt: "Vantage Wealth Advisory Office",
   aboutImagePosition: "object-center",
   aboutPublished: true,
+  whatsappEnabled: false,
+  whatsappUrl: "",
+  whatsappMessage: "",
+  whatsappTooltip: "Chat with us on WhatsApp",
 };
 
 /**
@@ -494,6 +498,10 @@ export async function getBusinessSettings(): Promise<BusinessSettingsData> {
     aboutImageAlt: settings.aboutImageAlt || DEFAULT_BUSINESS_SETTINGS.aboutImageAlt,
     aboutImagePosition: settings.aboutImagePosition || DEFAULT_BUSINESS_SETTINGS.aboutImagePosition,
     aboutPublished: settings.aboutPublished ?? true,
+    whatsappEnabled: settings.whatsappEnabled ?? false,
+    whatsappUrl: settings.whatsappUrl || "",
+    whatsappMessage: settings.whatsappMessage || "",
+    whatsappTooltip: settings.whatsappTooltip ?? DEFAULT_BUSINESS_SETTINGS.whatsappTooltip,
   };
 }
 
@@ -542,6 +550,13 @@ export async function updateBusinessSettings(
       aboutImageAlt: formData.aboutImageAlt || DEFAULT_BUSINESS_SETTINGS.aboutImageAlt,
       aboutImagePosition: formData.aboutImagePosition || DEFAULT_BUSINESS_SETTINGS.aboutImagePosition,
       aboutPublished: formData.aboutPublished ?? true,
+      whatsappEnabled: formData.whatsappEnabled ?? false,
+      whatsappUrl: formData.whatsappUrl?.trim() || "",
+      whatsappMessage: formData.whatsappMessage?.trim() || "",
+      whatsappTooltip:
+        formData.whatsappTooltip !== undefined
+          ? formData.whatsappTooltip.trim()
+          : DEFAULT_BUSINESS_SETTINGS.whatsappTooltip,
     },
     update: {
       companyName: formData.companyName,
@@ -569,6 +584,13 @@ export async function updateBusinessSettings(
       aboutImageAlt: formData.aboutImageAlt,
       aboutImagePosition: formData.aboutImagePosition,
       aboutPublished: formData.aboutPublished,
+      whatsappEnabled: formData.whatsappEnabled,
+      whatsappUrl:
+        formData.whatsappUrl !== undefined ? formData.whatsappUrl.trim() : undefined,
+      whatsappMessage:
+        formData.whatsappMessage !== undefined ? formData.whatsappMessage.trim() : undefined,
+      whatsappTooltip:
+        formData.whatsappTooltip !== undefined ? formData.whatsappTooltip.trim() : undefined,
     },
   });
 
@@ -600,5 +622,9 @@ export async function updateBusinessSettings(
     aboutImageAlt: updated.aboutImageAlt,
     aboutImagePosition: updated.aboutImagePosition,
     aboutPublished: updated.aboutPublished,
+    whatsappEnabled: updated.whatsappEnabled,
+    whatsappUrl: updated.whatsappUrl,
+    whatsappMessage: updated.whatsappMessage,
+    whatsappTooltip: updated.whatsappTooltip,
   };
 }

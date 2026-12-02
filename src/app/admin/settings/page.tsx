@@ -19,6 +19,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { BusinessSettingsData } from "@/types/service";
+import { isValidWhatsAppUrl } from "@/lib/whatsapp";
 
 const POSITION_OPTIONS = [
   { value: "object-center", label: "Center (Balanced)" },
@@ -57,6 +58,10 @@ export default function AdminSettingsPage() {
     aboutImageAlt: "Vantage Wealth Advisory Office",
     aboutImagePosition: "object-center",
     aboutPublished: true,
+    whatsappEnabled: false,
+    whatsappUrl: "",
+    whatsappMessage: "",
+    whatsappTooltip: "Chat with us on WhatsApp",
   });
 
   const [loading, setLoading] = useState(true);
@@ -121,6 +126,11 @@ export default function AdminSettingsPage() {
             aboutImageAlt: data.settings.aboutImageAlt || "Vantage Wealth Advisory Office",
             aboutImagePosition: data.settings.aboutImagePosition || "object-center",
             aboutPublished: data.settings.aboutPublished ?? true,
+            whatsappEnabled: data.settings.whatsappEnabled ?? false,
+            whatsappUrl: data.settings.whatsappUrl || "",
+            whatsappMessage: data.settings.whatsappMessage || "",
+            whatsappTooltip:
+              data.settings.whatsappTooltip ?? "Chat with us on WhatsApp",
           });
         }
       } catch (e: any) {
@@ -206,8 +216,26 @@ export default function AdminSettingsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
     setStatusMessage(null);
+
+    const trimmedWaUrl = (formData.whatsappUrl || "").trim();
+    if (trimmedWaUrl && !isValidWhatsAppUrl(trimmedWaUrl)) {
+      setStatusMessage({
+        type: "error",
+        text: "Please enter a valid WhatsApp click-to-chat URL (for example, https://wa.me/919XXXXXXXXX).",
+      });
+      return;
+    }
+
+    if (formData.whatsappEnabled && !isValidWhatsAppUrl(trimmedWaUrl)) {
+      setStatusMessage({
+        type: "error",
+        text: "Provide a valid WhatsApp destination URL before enabling the floating WhatsApp widget.",
+      });
+      return;
+    }
+
+    setSaving(true);
 
     try {
       const res = await fetch("/api/admin/settings", {
@@ -840,9 +868,102 @@ export default function AdminSettingsPage() {
             <input
               type="text"
               value={formData.address}
-              onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+              onChange={(e) => {
+                setIsDirty(true);
+                setFormData({ ...formData, address: e.target.value });
+              }}
               className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
             />
+          </div>
+
+          {/* WhatsApp Floating Contact Widget Subsection */}
+          <div className="border-t border-[#E5DFD5] pt-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#172B46]">
+                  WhatsApp Floating Contact Widget
+                </h3>
+                <p className="text-[11px] text-[#172B46]/65 mt-0.5">
+                  Displays a bottom-left WhatsApp launcher on public pages when enabled with a valid click-to-chat URL.
+                </p>
+              </div>
+              <label className="inline-flex items-center gap-2.5 cursor-pointer select-none shrink-0">
+                <input
+                  type="checkbox"
+                  checked={Boolean(formData.whatsappEnabled)}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, whatsappEnabled: e.target.checked });
+                  }}
+                  className="sr-only peer"
+                />
+                <span className="relative w-10 h-5 bg-[#E5DFD5] peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#B08D57] rounded-full peer peer-checked:bg-[#25D366] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-5" />
+                <span className="text-xs font-semibold text-[#172B46]">
+                  {formData.whatsappEnabled ? "Enabled" : "Disabled"}
+                </span>
+              </label>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#172B46] mb-1">
+                WhatsApp Destination URL
+              </label>
+              <input
+                type="url"
+                value={formData.whatsappUrl || ""}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setFormData({ ...formData, whatsappUrl: e.target.value });
+                }}
+                placeholder="https://wa.me/919XXXXXXXXX"
+                className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs font-mono text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+              />
+              {formData.whatsappUrl &&
+              formData.whatsappUrl.trim().length > 0 &&
+              !isValidWhatsAppUrl(formData.whatsappUrl) ? (
+                <p className="text-[11px] text-red-600 mt-1">
+                  Enter a valid https://wa.me/919XXXXXXXXX or https://api.whatsapp.com/send?phone=... URL.
+                </p>
+              ) : (
+                <p className="text-[11px] text-[#172B46]/55 mt-1">
+                  Accepted formats: https://wa.me/919XXXXXXXXX or https://api.whatsapp.com/send?phone=919XXXXXXXXX
+                </p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#172B46] mb-1">
+                  Optional Pre-filled Message
+                </label>
+                <input
+                  type="text"
+                  value={formData.whatsappMessage || ""}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, whatsappMessage: e.target.value });
+                  }}
+                  placeholder="Hello Vantage Wealth, I would like to connect regarding wealth advisory."
+                  className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#172B46] mb-1">
+                  Tooltip Text
+                </label>
+                <input
+                  type="text"
+                  value={formData.whatsappTooltip || ""}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, whatsappTooltip: e.target.value });
+                  }}
+                  placeholder="Chat with us on WhatsApp"
+                  className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                />
+              </div>
+            </div>
           </div>
         </div>
 

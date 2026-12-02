@@ -6,6 +6,7 @@ import NavHeader, { NavHeaderFallback } from "@/components/navigation/NavHeader"
 import NavFooter, { NavFooterFallback } from "@/components/navigation/NavFooter";
 import { PublicHeaderShell, PublicFooterShell } from "@/components/navigation/PublicLayoutShell";
 import { PublicChatbotShell } from "@/components/chat/PublicChatbotShell";
+import { PublicWhatsAppShell } from "@/components/chat/PublicWhatsAppShell";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -47,6 +48,9 @@ export default function RootLayout({
           </PublicFooterShell>
         </Suspense>
         <PublicChatbotShell />
+        <Suspense fallback={null}>
+          <PublicWhatsAppShell />
+        </Suspense>
       </body>
     </html>
   );
