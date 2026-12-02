@@ -382,7 +382,7 @@ export default function ChatWidget() {
   }
 
   return (
-    <div className="chatbot-portal fixed bottom-2.5 right-2.5 sm:bottom-5 sm:right-5 z-50 font-sans max-w-[calc(100vw-16px)] sm:max-w-none">
+    <div className="chatbot-portal fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 sm:bottom-5 sm:right-5 z-50 font-sans max-w-[calc(100vw-24px)] sm:max-w-none">
       {/* 1. Floating Launcher Button (Icon Only with Premium High-Contrast Gold Badge) */}
       {!isOpen && (
         <button

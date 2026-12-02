@@ -8,7 +8,7 @@ import { PublicHeaderShell, PublicFooterShell } from "@/components/navigation/Pu
 import { PublicChatbotShell } from "@/components/chat/PublicChatbotShell";
 
 const manrope = Manrope({
-  variable: "--font-sans",
+  variable: "--font-manrope",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
   display: "swap",
@@ -28,7 +28,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${manrope.variable} h-full antialiased`}
+      className={`${manrope.className} ${manrope.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#F7F5F0] text-[#172B46] selection:bg-[#B08D57]/20 selection:text-[#172B46]">
         <Suspense fallback={null}>

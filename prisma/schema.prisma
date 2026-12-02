@@ -61,16 +61,24 @@ model Service {
   heroHeading     String?
   heroSubtext     String?
   heroImage       String?
+  heroImageAlt    String?
   thumbnailImage  String?
   thumbnailAlt    String?
   iconName        String?       @default("LineChart")
   pillarCategory  ServicePillar @default(PERFORM)
   pillarOrder     Int           @default(0)
+  contentHeading  String?
   benefits        Json?         // [{ title, description, icon }]
   features        Json?         // [{ title, description, image, icon }]
+  processHeading  String?
+  processSubtext  String?
   processSteps    Json?         // [{ step, title, description }]
+  whoWeHelpHeading String?
+  whoWeHelp       Json?         @default("[]") // [{ title, description }]
+  faqs            Json?         @default("[]") // [{ question, answer }]
   contentSections Json?         // [{ heading, body, image, order }]
   ctaHeading      String?
+  ctaDescription  String?
   ctaButtonText   String?
   ctaButtonUrl    String?
   seoTitle        String?

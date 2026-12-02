@@ -48,6 +48,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const arrayFields = ["benefits", "features", "processSteps", "whoWeHelp", "faqs"] as const;
+    for (const field of arrayFields) {
+      if (body[field] !== undefined && !Array.isArray(body[field])) {
+        return NextResponse.json(
+          { error: `${field} must be an array.` },
+          { status: 400 }
+        );
+      }
+    }
+
     const created = await createService(body);
     await revalidateServiceCache(created.slug);
 

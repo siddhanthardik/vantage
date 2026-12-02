@@ -19,9 +19,9 @@ export default function Footer({ services = [], settings }: FooterProps) {
 
   const currentYear = 2026;
 
-  const businessPhone = settings?.phone || "+91 98765 43210";
-  const businessEmail = settings?.email || "hello@vantagewealth.in";
-  const businessAddress = settings?.address || "New Delhi, India";
+  const businessPhone = settings?.phone || "+91 9820247167";
+  const businessEmail = settings?.email || "info@vantagewealth.in";
+  const businessAddress = (settings?.address || "Gurugram, India").replace(/\s{2,}/g, " ").trim();
 
   // Canonical 6 Core Solutions per Vantage Wealth Architecture
   const defaultSolutions = [
@@ -164,8 +164,8 @@ export default function Footer({ services = [], settings }: FooterProps) {
       </div>
 
       {/* Bottom Sub-Bar */}
-      <div className="border-t border-[#E5DFD5] py-6 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-[#172B46]/70 gap-4">
+      <div className="border-t border-[#E5DFD5] py-6 pb-20 sm:pb-6 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-[#172B46]/70 gap-4 sm:pr-16">
           <div>
             &copy; {currentYear} Vantage Wealth. All rights reserved.
           </div>

@@ -54,7 +54,7 @@ export default function Header({ services = [] }: HeaderProps) {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-7 lg:gap-9 text-xs lg:text-sm font-medium tracking-wide text-[#172B46]">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-xs xl:text-sm font-medium tracking-wide text-[#172B46] whitespace-nowrap">
             {/* Home Link with active gold indicator */}
             <Link
               href="/"
@@ -164,18 +164,25 @@ export default function Header({ services = [] }: HeaderProps) {
           </nav>
 
           {/* Prominent Book a Consultation Button (Visual Reference Match) */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-4 shrink-0">
             <Link
               href="/consultation"
-              className="inline-flex items-center gap-2 border border-[#B08D57] bg-[#FFFFFF] hover:bg-[#B08D57] text-[#172B46] hover:text-[#FFFFFF] px-5 py-2.5 rounded-md text-xs font-semibold tracking-wide transition-all duration-300 shadow-2xs group"
+              className="inline-flex items-center gap-2 border border-[#B08D57] bg-[#FFFFFF] hover:bg-[#B08D57] text-[#172B46] hover:text-[#FFFFFF] px-4 xl:px-5 py-2.5 rounded-md text-xs font-semibold tracking-wide transition-all duration-300 shadow-2xs group whitespace-nowrap"
             >
-              <Calendar className="w-3.5 h-3.5 text-[#B08D57] group-hover:text-[#FFFFFF] transition-colors" />
+              <Calendar className="w-3.5 h-3.5 text-[#B08D57] group-hover:text-[#FFFFFF] transition-colors shrink-0" />
               <span>Book a Consultation</span>
             </Link>
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
+          {/* Mobile & Tablet Menu Button */}
+          <div className="lg:hidden flex items-center gap-2.5">
+            <Link
+              href="/consultation"
+              className="hidden sm:inline-flex items-center gap-1.5 border border-[#B08D57] bg-[#FFFFFF] hover:bg-[#B08D57] text-[#172B46] hover:text-[#FFFFFF] px-3.5 py-2 rounded-md text-xs font-semibold tracking-wide transition-all duration-300 whitespace-nowrap"
+            >
+              <Calendar className="w-3.5 h-3.5 text-[#B08D57]" />
+              <span>Book a Consultation</span>
+            </Link>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 text-[#172B46] hover:text-[#B08D57] transition-colors"
@@ -187,9 +194,9 @@ export default function Header({ services = [] }: HeaderProps) {
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile & Tablet Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#FFFFFF] border-b border-[#E5DFD5] px-6 py-6 space-y-4 shadow-lg">
+        <div className="lg:hidden bg-[#FFFFFF] border-b border-[#E5DFD5] px-6 py-6 space-y-4 shadow-lg">
           <Link
             href="/"
             onClick={() => setMobileMenuOpen(false)}

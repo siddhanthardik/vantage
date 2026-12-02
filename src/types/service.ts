@@ -20,6 +20,16 @@ export interface ServiceProcessStep {
   description: string;
 }
 
+export interface ServiceAudienceItem {
+  title: string;
+  description: string;
+}
+
+export interface ServiceFaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface ServiceContentSection {
   heading: string;
   body: string;
@@ -36,16 +46,24 @@ export interface ServiceItem {
   heroHeading?: string | null;
   heroSubtext?: string | null;
   heroImage?: string | null;
+  heroImageAlt?: string | null;
   thumbnailImage?: string | null;
   thumbnailAlt?: string | null;
   iconName?: string | null;
   pillarCategory: ServicePillar;
   pillarOrder: number;
+  contentHeading?: string | null;
   benefits?: ServiceBenefit[] | null;
   features?: ServiceFeature[] | null;
+  processHeading?: string | null;
+  processSubtext?: string | null;
   processSteps?: ServiceProcessStep[] | null;
+  whoWeHelpHeading?: string | null;
+  whoWeHelp?: ServiceAudienceItem[] | null;
+  faqs?: ServiceFaqItem[] | null;
   contentSections?: ServiceContentSection[] | null;
   ctaHeading?: string | null;
+  ctaDescription?: string | null;
   ctaButtonText?: string | null;
   ctaButtonUrl?: string | null;
   seoTitle?: string | null;
@@ -65,16 +83,24 @@ export interface ServiceFormData {
   heroHeading?: string;
   heroSubtext?: string;
   heroImage?: string;
+  heroImageAlt?: string;
   thumbnailImage?: string;
   thumbnailAlt?: string;
   iconName?: string;
   pillarCategory?: ServicePillar;
   pillarOrder?: number;
+  contentHeading?: string;
   benefits?: ServiceBenefit[];
   features?: ServiceFeature[];
+  processHeading?: string;
+  processSubtext?: string;
   processSteps?: ServiceProcessStep[];
+  whoWeHelpHeading?: string;
+  whoWeHelp?: ServiceAudienceItem[];
+  faqs?: ServiceFaqItem[];
   contentSections?: ServiceContentSection[];
   ctaHeading?: string;
+  ctaDescription?: string;
   ctaButtonText?: string;
   ctaButtonUrl?: string;
   seoTitle?: string;

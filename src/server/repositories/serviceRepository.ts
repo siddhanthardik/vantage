@@ -255,6 +255,13 @@ export async function createService(formData: ServiceFormData): Promise<ServiceI
       ? formData.pillarOrder
       : (maxPillarOrderAgg._max.pillarOrder || 0) + 1;
 
+  const normalizedFeatures = Array.isArray(formData.features)
+    ? formData.features.map((f) => ({
+        ...f,
+        image: f.image ? normalizePhotoUrl(f.image) : f.image,
+      }))
+    : [];
+
   const created = await prisma.service.create({
     data: {
       id: newId,
@@ -265,16 +272,24 @@ export async function createService(formData: ServiceFormData): Promise<ServiceI
       heroHeading: formData.heroHeading || formData.title.trim(),
       heroSubtext: formData.heroSubtext || formData.shortDesc.trim(),
       heroImage: formData.heroImage ? normalizePhotoUrl(formData.heroImage) : "/images/services/investment-advisory-hero.png",
+      heroImageAlt: formData.heroImageAlt ? formData.heroImageAlt.trim() : null,
       thumbnailImage: formData.thumbnailImage ? normalizePhotoUrl(formData.thumbnailImage) : "/images/services/investment-advisory.png",
       thumbnailAlt: formData.thumbnailAlt ? formData.thumbnailAlt.trim() : null,
       iconName: formData.iconName || "LineChart",
       pillarCategory: targetPillar,
       pillarOrder: nextPillarOrder,
+      contentHeading: formData.contentHeading ? formData.contentHeading.trim() : null,
       benefits: (formData.benefits as any) || [],
-      features: (formData.features as any) || [],
+      features: normalizedFeatures as any,
+      processHeading: formData.processHeading ? formData.processHeading.trim() : null,
+      processSubtext: formData.processSubtext ? formData.processSubtext.trim() : null,
       processSteps: (formData.processSteps as any) || [],
+      whoWeHelpHeading: formData.whoWeHelpHeading ? formData.whoWeHelpHeading.trim() : null,
+      whoWeHelp: (formData.whoWeHelp as any) || [],
+      faqs: (formData.faqs as any) || [],
       contentSections: (formData.contentSections as any) || [],
       ctaHeading: formData.ctaHeading || `Let's Build Your ${formData.title.trim()} Plan`,
+      ctaDescription: formData.ctaDescription ? formData.ctaDescription.trim() : null,
       ctaButtonText: formData.ctaButtonText || "Book a Consultation",
       ctaButtonUrl: formData.ctaButtonUrl || "/consultation",
       seoTitle: formData.seoTitle || `${formData.title.trim()} | Vantage Wealth`,
@@ -337,16 +352,31 @@ export async function updateService(id: string, formData: Partial<ServiceFormDat
   if (formData.heroHeading !== undefined) updateData.heroHeading = formData.heroHeading || null;
   if (formData.heroSubtext !== undefined) updateData.heroSubtext = formData.heroSubtext || null;
   if (formData.heroImage !== undefined) updateData.heroImage = formData.heroImage ? normalizePhotoUrl(formData.heroImage) : null;
+  if (formData.heroImageAlt !== undefined) updateData.heroImageAlt = formData.heroImageAlt ? formData.heroImageAlt.trim() : null;
   if (formData.thumbnailImage !== undefined) updateData.thumbnailImage = formData.thumbnailImage ? normalizePhotoUrl(formData.thumbnailImage) : null;
   if (formData.thumbnailAlt !== undefined) updateData.thumbnailAlt = formData.thumbnailAlt ? formData.thumbnailAlt.trim() : null;
   if (formData.iconName !== undefined) updateData.iconName = formData.iconName || null;
   if (formData.pillarCategory !== undefined) updateData.pillarCategory = formData.pillarCategory;
   if (formData.pillarOrder !== undefined) updateData.pillarOrder = formData.pillarOrder;
+  if (formData.contentHeading !== undefined) updateData.contentHeading = formData.contentHeading ? formData.contentHeading.trim() : null;
   if (formData.benefits !== undefined) updateData.benefits = formData.benefits;
-  if (formData.features !== undefined) updateData.features = formData.features;
+  if (formData.features !== undefined) {
+    updateData.features = Array.isArray(formData.features)
+      ? formData.features.map((f) => ({
+          ...f,
+          image: f.image ? normalizePhotoUrl(f.image) : f.image,
+        }))
+      : formData.features;
+  }
+  if (formData.processHeading !== undefined) updateData.processHeading = formData.processHeading ? formData.processHeading.trim() : null;
+  if (formData.processSubtext !== undefined) updateData.processSubtext = formData.processSubtext ? formData.processSubtext.trim() : null;
   if (formData.processSteps !== undefined) updateData.processSteps = formData.processSteps;
+  if (formData.whoWeHelpHeading !== undefined) updateData.whoWeHelpHeading = formData.whoWeHelpHeading ? formData.whoWeHelpHeading.trim() : null;
+  if (formData.whoWeHelp !== undefined) updateData.whoWeHelp = formData.whoWeHelp;
+  if (formData.faqs !== undefined) updateData.faqs = formData.faqs;
   if (formData.contentSections !== undefined) updateData.contentSections = formData.contentSections;
   if (formData.ctaHeading !== undefined) updateData.ctaHeading = formData.ctaHeading || null;
+  if (formData.ctaDescription !== undefined) updateData.ctaDescription = formData.ctaDescription ? formData.ctaDescription.trim() : null;
   if (formData.ctaButtonText !== undefined) updateData.ctaButtonText = formData.ctaButtonText || null;
   if (formData.ctaButtonUrl !== undefined) updateData.ctaButtonUrl = formData.ctaButtonUrl || null;
   if (formData.seoTitle !== undefined) updateData.seoTitle = formData.seoTitle || null;

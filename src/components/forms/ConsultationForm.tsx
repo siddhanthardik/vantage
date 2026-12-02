@@ -11,9 +11,15 @@ interface ServiceOption {
 interface ConsultationFormProps {
   services: ServiceOption[];
   defaultServiceSlug?: string;
+  officeLocation?: string;
 }
 
-export default function ConsultationForm({ services, defaultServiceSlug }: ConsultationFormProps) {
+export default function ConsultationForm({
+  services,
+  defaultServiceSlug,
+  officeLocation = "Gurugram, India",
+}: ConsultationFormProps) {
+  const officeCity = officeLocation.split(",")[0]?.trim() || "Gurugram";
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -270,7 +276,7 @@ export default function ConsultationForm({ services, defaultServiceSlug }: Consu
               <Building2 className="w-4 h-4 text-[#B08D57]" />
               <div className="text-xs">
                 <span className="font-semibold block text-[#172B46]">In-Person Advisory</span>
-                <span className="font-light text-[11px] text-[#172B46]/60">At our New Delhi advisory desk</span>
+                <span className="font-light text-[11px] text-[#172B46]/60">At our {officeCity} advisory desk</span>
               </div>
             </button>
           </div>

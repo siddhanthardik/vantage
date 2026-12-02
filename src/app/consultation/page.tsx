@@ -20,9 +20,9 @@ async function ConsultationContent({ searchParams }: ConsultationPageProps) {
   const resolvedSearchParams = await searchParams;
   let services: any[] = [];
   let settings = {
-    phone: "+91 98765 43210",
-    email: "hello@vantagewealth.in",
-    address: "New Delhi, India",
+    phone: "+91 9820247167",
+    email: "info@vantagewealth.in",
+    address: "Gurugram, India",
   };
 
   try {
@@ -42,7 +42,10 @@ async function ConsultationContent({ searchParams }: ConsultationPageProps) {
   }));
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+    <>
+      <section className="py-16 sm:py-20 bg-[#FFFFFF]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
       {/* Consultation Expectations */}
       <div className="lg:col-span-5 space-y-8">
         <div className="space-y-3">
@@ -148,25 +151,41 @@ async function ConsultationContent({ searchParams }: ConsultationPageProps) {
 
       {/* Booking Intake Form Component */}
       <div className="lg:col-span-7">
-        <ConsultationForm
-          services={serviceOptions}
-          defaultServiceSlug={resolvedSearchParams?.service}
-        />
-      </div>
-    </div>
+            <ConsultationForm
+              services={serviceOptions}
+              defaultServiceSlug={resolvedSearchParams?.service}
+              officeLocation={settings.address}
+            />
+          </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Bottom CTA Banner */}
+      <CtaBanner
+        title="Prefer a Direct Phone Conversation?"
+        description="Call our senior advisory desk directly to arrange an immediate introduction."
+        buttonText="Call Advisory Desk"
+        buttonHref={`tel:${settings.phone.replace(/\s+/g, "")}`}
+      />
+    </>
   );
 }
 
 function ConsultationFallback() {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start animate-pulse">
-      <div className="lg:col-span-5 space-y-6">
-        <div className="h-6 w-32 bg-[#E5DFD5]/60 rounded" />
-        <div className="h-10 w-3/4 bg-[#E5DFD5] rounded" />
-        <div className="h-20 bg-[#E5DFD5]/40 rounded" />
+    <section className="py-16 sm:py-20 bg-[#FFFFFF]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start animate-pulse">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="h-6 w-32 bg-[#E5DFD5]/60 rounded" />
+            <div className="h-10 w-3/4 bg-[#E5DFD5] rounded" />
+            <div className="h-20 bg-[#E5DFD5]/40 rounded" />
+          </div>
+          <div className="lg:col-span-7 h-96 bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm" />
+        </div>
       </div>
-      <div className="lg:col-span-7 h-96 bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm" />
-    </div>
+    </section>
   );
 }
 
@@ -191,22 +210,10 @@ export default function ConsultationPage({ searchParams }: ConsultationPageProps
         </div>
       </section>
 
-      {/* Main Content */}
-      <section className="py-16 sm:py-20 bg-[#FFFFFF]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Suspense fallback={<ConsultationFallback />}>
-            <ConsultationContent searchParams={searchParams} />
-          </Suspense>
-        </div>
-      </section>
-
-      {/* Bottom CTA Banner */}
-      <CtaBanner
-        title="Prefer a Direct Phone Conversation?"
-        description="Call our senior advisory desk directly to arrange an immediate introduction."
-        buttonText="Call Advisory Desk"
-        buttonHref="tel:+919876543210"
-      />
+      {/* Main Content & Direct CTA */}
+      <Suspense fallback={<ConsultationFallback />}>
+        <ConsultationContent searchParams={searchParams} />
+      </Suspense>
     </div>
   );
 }

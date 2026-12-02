@@ -15,9 +15,9 @@ import {
   Key,
   Briefcase,
   Lock,
-  Calendar,
   CheckCircle2,
   ChevronRight,
+  ChevronDown,
   FileText,
   Home,
   GraduationCap,
@@ -114,6 +114,14 @@ function resolveIcon(iconName?: string | null) {
       return Home;
     case "Armchair":
       return Armchair;
+    case "ClipboardList":
+      return ClipboardList;
+    case "BarChart3":
+      return BarChart3;
+    case "RotateCcw":
+      return RotateCcw;
+    case "FileText":
+      return FileText;
     default:
       return CheckCircle2;
   }
@@ -214,34 +222,64 @@ async function DynamicServiceContent({ params }: ServicePageProps) {
     service.heroImage ||
     service.thumbnailImage ||
     "/images/services/investment-advisory-hero.png";
+  const heroAlt = service.heroImageAlt || service.title;
 
-  const benefits = service.benefits && service.benefits.length > 0 ? service.benefits : [
-    { title: "Goal-Oriented", description: "Invest with a clear purpose and measurable outcomes.", icon: "Target" },
-    { title: "Diversified Portfolios", description: "Balance risk and returns across asset classes.", icon: "Layers" },
-    { title: "Research-Backed", description: "Insights driven by market research and macroeconomic analysis.", icon: "TrendingUp" },
-    { title: "Personalised Advice", description: "Solutions aligned to your risk profile and life goals.", icon: "User" },
-  ];
+  const benefits = Array.isArray(service.benefits) ? service.benefits : [];
+  const features = Array.isArray(service.features) ? service.features : [];
+  const processSteps = Array.isArray(service.processSteps)
+    ? service.processSteps
+    : [];
+  const whoWeHelp = Array.isArray(service.whoWeHelp) ? service.whoWeHelp : [];
+  const faqs = Array.isArray(service.faqs) ? service.faqs : [];
 
-  const features = service.features && service.features.length > 0 ? service.features : [
-    { title: "Child's Education", description: "Build a fund for quality education and a brighter future.", image: "/images/services/wealth-protection.png", icon: "GraduationCap" },
-    { title: "Dream Home", description: "Plan and invest for your own home.", image: "/images/services/loans.png", icon: "Home" },
-    { title: "Comfortable Retirement", description: "Create a steady and independent income for your golden years.", image: "/images/services/retirement-bench.png", icon: "Armchair" },
-    { title: "Life Goals", description: "Be financially ready for the experiences that matter to you.", image: "/images/services/family-wealth-legacy.png", icon: "Compass" },
-    { title: "Long-Term Wealth", description: "Grow, preserve and pass on your wealth across generations with confidence.", image: "/images/services/investment-advisory.png", icon: "Sprout" },
-  ];
+  const featureGridCols =
+    features.length === 1
+      ? "grid-cols-1 max-w-md mx-auto"
+      : features.length === 2
+        ? "grid-cols-1 sm:grid-cols-2"
+        : features.length === 3
+          ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+          : features.length === 4
+            ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+            : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5";
 
-  const processSteps = service.processSteps && service.processSteps.length > 0 ? service.processSteps : [
-    { step: 1, title: "Understand", description: "Your goals, financial situation and risk profile." },
-    { step: 2, title: "Plan", description: "Design a personalised investment strategy." },
-    { step: 3, title: "Invest", description: "Build and implement a diversified portfolio." },
-    { step: 4, title: "Review", description: "Monitor, rebalance and keep you on track." },
-  ];
+  const whoWeHelpGridCols =
+    whoWeHelp.length === 1
+      ? "grid-cols-1 max-w-xl"
+      : whoWeHelp.length === 2
+        ? "grid-cols-1 sm:grid-cols-2"
+        : whoWeHelp.length === 3
+          ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+          : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+
+  const faqJsonLd =
+    faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: faq.answer,
+            },
+          })),
+        }
+      : null;
 
   // Related Services (excluding current)
   const relatedServices = allPublished.filter((s) => s.slug !== service.slug).slice(0, 3);
 
   return (
     <div className="relative bg-[#FFFFFF] overflow-x-hidden">
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
+
       {/* 1. BREADCRUMB & HERO SECTION */}
       <section className="bg-gradient-to-b from-[#F7F5F0] to-[#FFFFFF] border-b border-[#E5DFD5] pt-6 pb-16 sm:pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -261,9 +299,18 @@ async function DynamicServiceContent({ params }: ServicePageProps) {
           {/* Hero Content */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-2">
             <div className="lg:col-span-6 space-y-6">
-              <div className="flex items-start gap-4">
-                <span className="w-1.5 h-16 bg-[#B08D57] shrink-0 mt-1" />
-                <h1 className="text-[36px] sm:text-[42px] lg:text-[48px] font-semibold text-[#172B46] tracking-tight leading-[1.12]">
+              {service.pillarCategory && (
+                <div className="inline-flex items-center gap-2">
+                  <span className="w-6 h-[1px] bg-[#B08D57]" />
+                  <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#B08D57]">
+                    {service.pillarCategory}
+                  </span>
+                </div>
+              )}
+
+              <div className="flex items-stretch gap-4">
+                <span className="w-1.5 min-h-[3.25rem] bg-[#B08D57] shrink-0 my-1" />
+                <h1 className="text-[32px] sm:text-[40px] lg:text-[46px] font-semibold text-[#172B46] tracking-tight leading-[1.14]">
                   {service.heroHeading || service.title}
                 </h1>
               </div>
@@ -272,7 +319,7 @@ async function DynamicServiceContent({ params }: ServicePageProps) {
                 {service.heroSubtext || service.shortDesc}
               </p>
 
-              {/* Action Buttons */}
+              {/* Primary Action Button */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
                 <Link
                   href={service.ctaButtonUrl || "/consultation"}
@@ -281,23 +328,15 @@ async function DynamicServiceContent({ params }: ServicePageProps) {
                   <span>{service.ctaButtonText || "Book a Consultation"}</span>
                   <ArrowRight className="w-4 h-4 text-[#FFFFFF] group-hover:translate-x-1 transition-transform" />
                 </Link>
-
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center justify-center gap-2 border border-[#172B46] bg-[#FFFFFF] hover:bg-[#FAF8F5] text-[#172B46] px-6 py-3.5 rounded-sm text-xs font-semibold tracking-wider transition-colors"
-                >
-                  <FileText className="w-4 h-4 text-[#B08D57]" />
-                  <span>Download Service Brochure</span>
-                </Link>
               </div>
             </div>
 
             {/* Right Hero Photographic Element */}
             <div className="lg:col-span-6 flex justify-center lg:justify-end">
-              <div className="relative w-full h-[320px] sm:h-[400px] rounded-sm overflow-hidden shadow-xl border border-[#E5DFD5]">
+              <div className="relative w-full h-[260px] sm:h-[360px] lg:h-[410px] rounded-sm overflow-hidden shadow-xl border border-[#E5DFD5]">
                 <Image
                   src={heroImg}
-                  alt={service.title}
+                  alt={heroAlt}
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   priority
@@ -309,155 +348,253 @@ async function DynamicServiceContent({ params }: ServicePageProps) {
         </div>
       </section>
 
-      {/* 2. WHY THIS SERVICE MATTERS / THE VANTAGE ADVANTAGE */}
+      {/* 2. SERVICE CONTENT & BENEFITS */}
       <section className="py-16 sm:py-20 bg-[#FFFFFF] border-b border-[#E5DFD5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-5 space-y-4 lg:pr-8 lg:border-r lg:border-[#E5DFD5]">
+            <div
+              className={
+                benefits.length > 0
+                  ? "lg:col-span-5 space-y-4 lg:pr-8 lg:border-r lg:border-[#E5DFD5]"
+                  : "lg:col-span-12 max-w-3xl space-y-4"
+              }
+            >
               <SectionKicker linePosition="right" textColor="#B08D57">
-                THE VANTAGE ADVANTAGE
+                THE VANTAGE APPROACH
               </SectionKicker>
 
               <h2 className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.18]">
-                Why {service.title}?
+                {service.contentHeading || `Why ${service.title}?`}
               </h2>
 
-              <p className="text-[16px] text-[#172B46]/75 font-normal leading-relaxed">
-                {service.fullDesc ||
-                  "A disciplined and research-driven approach to help you grow your wealth with clarity, confidence and a long-term perspective."}
-              </p>
-            </div>
-
-            {/* Benefits Grid (2x2) */}
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8">
-              {benefits.map((b, idx) => {
-                const BenefitIcon = resolveIcon(b.icon);
-                return (
-                  <div key={idx} className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-lg bg-[#FAF8F5] border border-[#E5DFD5] flex items-center justify-center shrink-0 text-[#B08D57]">
-                      <BenefitIcon className="w-5 h-5 stroke-[1.5]" />
-                    </div>
-                    <div className="space-y-1">
-                      <h3 className="text-[18px] sm:text-[20px] font-semibold text-[#172B46]">
-                        {b.title}
-                      </h3>
-                      <p className="text-[14px] text-[#172B46]/70 font-normal leading-relaxed">
-                        {b.description}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. KEY GOALS (5-Column Desktop Cards matching Reference 4) */}
-      <section className="py-16 sm:py-20 bg-[#FAF8F5] border-b border-[#E5DFD5]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          {/* Section Heading with Decorative Gold Lines */}
-          <div className="text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center justify-center gap-3">
-              <span className="w-8 h-[1px] bg-[#B08D57]" />
-              <h2 className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight">
-                We Help You Achieve Life&apos;s Key Goals
-              </h2>
-              <span className="w-8 h-[1px] bg-[#B08D57]" />
-            </div>
-          </div>
-
-          {/* 5 Cards Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
-            {features.map((feat, idx) => {
-              const FeatureIcon = resolveIcon(feat.icon);
-              return (
-                <div
-                  key={idx}
-                  className="bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm overflow-hidden flex flex-col justify-between hover:border-[#B08D57] hover:shadow-md transition-all group"
-                >
-                  {feat.image && (
-                    <div className="relative w-full h-36 bg-[#F7F5F0] overflow-hidden">
-                      <Image
-                        src={feat.image}
-                        alt={feat.title}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 20vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                  )}
-                  <div className="p-5 space-y-2.5">
-                    <div className="text-[#B08D57]">
-                      <FeatureIcon className="w-5 h-5 stroke-[1.5]" />
-                    </div>
-                    <h3 className="text-base font-semibold text-[#172B46] leading-snug">
-                      {feat.title}
-                    </h3>
-                    <p className="text-xs text-[#172B46]/70 font-light leading-relaxed">
-                      {feat.description}
+              <div className="space-y-4">
+                {(service.fullDesc || service.shortDesc)
+                  .replace(/\\n\\n/g, "\n\n")
+                  .replace(/\\n/g, "\n")
+                  .split(/\n{2,}/)
+                  .map((para) => para.trim())
+                  .filter(Boolean)
+                  .map((para, idx) => (
+                    <p
+                      key={idx}
+                      className="text-[16px] text-[#172B46]/75 font-normal leading-relaxed"
+                    >
+                      {para}
                     </p>
-                  </div>
-                </div>
-              );
-            })}
+                  ))}
+              </div>
+            </div>
+
+            {/* Benefits Grid */}
+            {benefits.length > 0 && (
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8">
+                {benefits.map((b, idx) => {
+                  const BenefitIcon = resolveIcon(b.icon);
+                  return (
+                    <div key={idx} className="flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-lg bg-[#FAF8F5] border border-[#E5DFD5] flex items-center justify-center shrink-0 text-[#B08D57]">
+                        <BenefitIcon className="w-5 h-5 stroke-[1.5]" />
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-[18px] sm:text-[20px] font-semibold text-[#172B46]">
+                          {b.title}
+                        </h3>
+                        <p className="text-[14px] text-[#172B46]/70 font-normal leading-relaxed">
+                          {b.description}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* 4. OUR INVESTMENT PROCESS (Horizontal 4 Steps matching Reference 4) */}
-      <section className="py-16 sm:py-20 bg-[#FFFFFF] border-b border-[#E5DFD5]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Left Title & Description */}
-            <div className="lg:col-span-4 space-y-3">
-              <h2 className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight">
-                Our Investment
-                <br />
-                Process
-              </h2>
-              <p className="text-[15px] text-[#172B46]/75 font-normal leading-relaxed">
-                A simple, transparent and client-centric approach to wealth creation.
-              </p>
+      {/* 3. SERVICE SCOPE / FEATURES */}
+      {features.length > 0 && (
+        <section className="py-16 sm:py-20 bg-[#FAF8F5] border-b border-[#E5DFD5]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            {/* Section Heading with Decorative Gold Lines */}
+            <div className="text-center max-w-3xl mx-auto">
+              <div className="inline-flex items-center justify-center gap-3">
+                <span className="w-8 h-[1px] bg-[#B08D57]" />
+                <h2 className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight">
+                  What This Service Covers
+                </h2>
+                <span className="w-8 h-[1px] bg-[#B08D57]" />
+              </div>
             </div>
 
-            {/* Right Horizontal Process Flow */}
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 relative">
-              {processSteps.map((step, idx) => {
-                const stepIcons = [Target, ClipboardList, BarChart3, RotateCcw];
-                const StepIcon = stepIcons[idx % stepIcons.length];
-
+            {/* Dynamic Feature Cards Grid */}
+            <div className={`grid ${featureGridCols} gap-5`}>
+              {features.map((feat, idx) => {
+                const FeatureIcon = resolveIcon(feat.icon);
                 return (
-                  <div key={idx} className="flex flex-col items-start space-y-3 relative group">
-                    {/* Icon Circle */}
-                    <div className="w-12 h-12 rounded-full bg-[#FAF8F5] border border-[#B08D57]/40 flex items-center justify-center text-[#B08D57] group-hover:bg-[#B08D57] group-hover:text-[#FFFFFF] transition-colors">
-                      <StepIcon className="w-5 h-5" />
-                    </div>
-
-                    <div className="space-y-1">
-                      <h3 className="text-sm font-semibold text-[#172B46]">
-                        {step.step || idx + 1}. {step.title}
-                      </h3>
-                      <p className="text-xs text-[#172B46]/70 font-light leading-relaxed">
-                        {step.description}
-                      </p>
-                    </div>
-
-                    {/* Step indicator arrow */}
-                    {idx < processSteps.length - 1 && (
-                      <div className="hidden md:block absolute -right-3 top-4 text-[#B08D57]/50">
-                        <ArrowRight className="w-4 h-4" />
+                  <div
+                    key={idx}
+                    className="bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm overflow-hidden flex flex-col justify-between hover:border-[#B08D57] hover:shadow-md transition-all group"
+                  >
+                    {feat.image && (
+                      <div className="relative w-full h-36 bg-[#F7F5F0] overflow-hidden">
+                        <Image
+                          src={feat.image}
+                          alt={feat.title}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
                       </div>
                     )}
+                    <div className="p-5 space-y-2.5 flex-1">
+                      <div className="text-[#B08D57]">
+                        <FeatureIcon className="w-5 h-5 stroke-[1.5]" />
+                      </div>
+                      <h3 className="text-base font-semibold text-[#172B46] leading-snug">
+                        {feat.title}
+                      </h3>
+                      <p className="text-xs text-[#172B46]/70 font-normal leading-relaxed">
+                        {feat.description}
+                      </p>
+                    </div>
                   </div>
                 );
               })}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* 5. RELATED SERVICES */}
+      {/* 4. HOW WE WORK */}
+      {processSteps.length > 0 && (
+        <section className="py-16 sm:py-20 bg-[#FFFFFF] border-b border-[#E5DFD5]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              {/* Left Title & Description */}
+              <div className="lg:col-span-4 space-y-3">
+                <SectionKicker linePosition="right" textColor="#B08D57">
+                  OUR PROCESS
+                </SectionKicker>
+                <h2 className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.18]">
+                  {service.processHeading || "How We Work"}
+                </h2>
+                <p className="text-[15px] text-[#172B46]/75 font-normal leading-relaxed">
+                  {service.processSubtext ||
+                    "A clear, structured approach tailored to your goals."}
+                </p>
+              </div>
+
+              {/* Right Horizontal Process Flow */}
+              <div
+                className={`lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 ${
+                  processSteps.length === 3 ? "md:grid-cols-3" : "md:grid-cols-4"
+                } gap-6 relative`}
+              >
+                {processSteps.map((step, idx) => {
+                  const stepIcons = [Target, ClipboardList, BarChart3, RotateCcw];
+                  const StepIcon = stepIcons[idx % stepIcons.length];
+
+                  return (
+                    <div key={idx} className="flex flex-col items-start space-y-3 relative group">
+                      {/* Icon Circle */}
+                      <div className="w-12 h-12 rounded-full bg-[#FAF8F5] border border-[#B08D57]/40 flex items-center justify-center text-[#B08D57] group-hover:bg-[#B08D57] group-hover:text-[#FFFFFF] transition-colors">
+                        <StepIcon className="w-5 h-5" />
+                      </div>
+
+                      <div className="space-y-1">
+                        <h3 className="text-sm font-semibold text-[#172B46]">
+                          {step.step || idx + 1}. {step.title}
+                        </h3>
+                        <p className="text-xs text-[#172B46]/70 font-normal leading-relaxed">
+                          {step.description}
+                        </p>
+                      </div>
+
+                      {/* Step indicator arrow */}
+                      {idx < processSteps.length - 1 && (
+                        <div className="hidden md:block absolute -right-3 top-4 text-[#B08D57]/50">
+                          <ArrowRight className="w-4 h-4" />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 5. WHO WE HELP */}
+      {whoWeHelp.length > 0 && (
+        <section className="py-16 sm:py-20 bg-[#FAF8F5] border-b border-[#E5DFD5]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="max-w-2xl space-y-3">
+              <SectionKicker linePosition="right" textColor="#B08D57">
+                WHO WE HELP
+              </SectionKicker>
+              <h2 className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.18]">
+                {service.whoWeHelpHeading || "Who We Help"}
+              </h2>
+            </div>
+
+            <div className={`grid ${whoWeHelpGridCols} gap-6`}>
+              {whoWeHelp.map((audience, idx) => (
+                <div
+                  key={idx}
+                  className="bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm p-6 space-y-3 hover:border-[#B08D57] transition-colors"
+                >
+                  <div className="w-10 h-10 rounded-lg bg-[#FAF8F5] border border-[#E5DFD5] flex items-center justify-center text-[#B08D57]">
+                    <Users className="w-5 h-5 stroke-[1.5]" />
+                  </div>
+                  <h3 className="text-base font-semibold text-[#172B46]">
+                    {audience.title}
+                  </h3>
+                  <p className="text-sm text-[#172B46]/75 font-normal leading-relaxed">
+                    {audience.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 6. FREQUENTLY ASKED QUESTIONS */}
+      {faqs.length > 0 && (
+        <section className="py-16 sm:py-20 bg-[#FFFFFF] border-b border-[#E5DFD5]">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="text-center space-y-3">
+              <SectionKicker linePosition="both" textColor="#B08D57">
+                FREQUENTLY ASKED QUESTIONS
+              </SectionKicker>
+              <h2 className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight">
+                Common Questions
+              </h2>
+            </div>
+
+            <div className="space-y-3.5">
+              {faqs.map((faq, idx) => (
+                <details
+                  key={idx}
+                  className="group bg-[#FAF8F5] border border-[#E5DFD5] rounded-sm open:border-[#B08D57]/60 transition-colors"
+                >
+                  <summary className="flex items-center justify-between gap-4 cursor-pointer list-none px-6 py-4 text-left text-[15px] sm:text-base font-semibold text-[#172B46] select-none focus-visible:outline-2 focus-visible:outline-[#B08D57] focus-visible:outline-offset-[-2px]">
+                    <span>{faq.question}</span>
+                    <ChevronDown className="w-4 h-4 text-[#B08D57] shrink-0 transition-transform duration-200 group-open:rotate-180" />
+                  </summary>
+                  <div className="px-6 pb-5 pt-1 text-sm text-[#172B46]/75 font-normal leading-relaxed border-t border-[#E5DFD5]/60">
+                    {faq.answer}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 7. RELATED SERVICES */}
       {relatedServices.length > 0 && (
         <section className="py-14 sm:py-16 bg-[#FAF8F5] border-b border-[#E5DFD5]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -478,18 +615,23 @@ async function DynamicServiceContent({ params }: ServicePageProps) {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
               {relatedServices.map((rel) => (
                 <Link
                   key={rel.slug}
                   href={`/services/${rel.slug}`}
-                  className="bg-[#FFFFFF] border border-[#E5DFD5] p-6 rounded-sm hover:border-[#B08D57] hover:shadow-md transition-all group flex flex-col justify-between"
+                  className="h-full bg-[#FFFFFF] border border-[#E5DFD5] p-6 rounded-sm hover:border-[#B08D57] hover:shadow-md transition-all group flex flex-col justify-between"
                 >
                   <div className="space-y-2">
+                    {rel.pillarCategory && (
+                      <span className="inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-[#B08D57]">
+                        {rel.pillarCategory}
+                      </span>
+                    )}
                     <h4 className="text-base font-semibold text-[#172B46] group-hover:text-[#B08D57] transition-colors">
                       {rel.title}
                     </h4>
-                    <p className="text-xs text-[#172B46]/70 font-light leading-relaxed line-clamp-2">
+                    <p className="text-xs text-[#172B46]/75 font-normal leading-relaxed">
                       {rel.shortDesc}
                     </p>
                   </div>
@@ -504,10 +646,13 @@ async function DynamicServiceContent({ params }: ServicePageProps) {
         </section>
       )}
 
-      {/* 6. BOTTOM CTA BANNER matching Reference 4 */}
+      {/* 8. CLOSING CONSULTATION CTA */}
       <CtaBanner
         title={service.ctaHeading || `Let's Build Your ${service.title} Plan`}
-        description="Talk to our advisors and get a personalised financial roadmap for your family goals."
+        description={
+          service.ctaDescription ||
+          "Talk to our advisors and get a personalised financial roadmap for your family goals."
+        }
         buttonText={service.ctaButtonText || "Book a Consultation"}
         buttonHref={service.ctaButtonUrl || "/consultation"}
       />

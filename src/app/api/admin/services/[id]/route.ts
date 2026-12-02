@@ -53,6 +53,16 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
         { status: 400 }
       );
     }
+
+    const arrayFields = ["benefits", "features", "processSteps", "whoWeHelp", "faqs"] as const;
+    for (const field of arrayFields) {
+      if (body[field] !== undefined && !Array.isArray(body[field])) {
+        return NextResponse.json(
+          { error: `${field} must be an array.` },
+          { status: 400 }
+        );
+      }
+    }
     const updated = await updateService(id, body);
     await revalidateServiceCache(updated.slug);
 

@@ -169,9 +169,9 @@ export default async function NavFooter() {
 
   let navServices: { title: string; slug: string }[] = [];
   let settings = {
-    phone: "+91 98765 43210",
-    email: "hello@vantagewealth.in",
-    address: "New Delhi, India",
+    phone: "+91 9820247167",
+    email: "info@vantagewealth.in",
+    address: "Gurugram, India",
     companyName: "Vantage Wealth",
     tagline: "A Clearer Perspective on Your Wealth",
     consultationUrl: "/consultation",

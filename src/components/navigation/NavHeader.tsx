@@ -31,7 +31,7 @@ export function NavHeaderFallback() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-7 lg:gap-9 text-xs lg:text-sm font-medium tracking-wide text-[#172B46]">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-xs xl:text-sm font-medium tracking-wide text-[#172B46] whitespace-nowrap">
             <Link
               href="/"
               className="relative py-2 transition-colors hover:text-[#B08D57] text-[#172B46]/85"
@@ -78,18 +78,18 @@ export function NavHeaderFallback() {
           </nav>
 
           {/* Consultation CTA matching Header.tsx */}
-          <div className="hidden md:flex items-center">
+          <div className="hidden lg:flex items-center shrink-0">
             <Link
               href="/consultation"
-              className="inline-flex items-center gap-2 border border-[#B08D57] bg-[#FFFFFF] hover:bg-[#B08D57] text-[#172B46] hover:text-[#FFFFFF] px-5 py-2.5 rounded-md text-xs font-semibold tracking-wide transition-all duration-300 shadow-2xs group"
+              className="inline-flex items-center gap-2 border border-[#B08D57] bg-[#FFFFFF] hover:bg-[#B08D57] text-[#172B46] hover:text-[#FFFFFF] px-4 xl:px-5 py-2.5 rounded-md text-xs font-semibold tracking-wide transition-all duration-300 shadow-2xs group whitespace-nowrap"
             >
-              <Calendar className="w-3.5 h-3.5 text-[#B08D57] group-hover:text-[#FFFFFF] transition-colors" />
+              <Calendar className="w-3.5 h-3.5 text-[#B08D57] group-hover:text-[#FFFFFF] transition-colors shrink-0" />
               <span>Book a Consultation</span>
             </Link>
           </div>
 
-          {/* Mobile Menu Placeholder */}
-          <div className="flex md:hidden items-center gap-2">
+          {/* Mobile & Tablet Menu Placeholder */}
+          <div className="flex lg:hidden items-center gap-2">
             <Link
               href="/consultation"
               className="inline-flex items-center gap-1.5 bg-[#172B46] text-[#FFFFFF] px-3.5 py-2 rounded-sm text-[11px] font-bold uppercase tracking-wider"

@@ -11,12 +11,21 @@ import {
   ArrowLeft,
   Trash2,
   Plus,
-  X,
   AlertCircle,
   ImageIcon,
-  Sparkles,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
-import { ServiceItem, ServiceFormData, ServiceBenefit, ServiceProcessStep, ServicePillar } from "@/types/service";
+import {
+  ServiceItem,
+  ServiceFormData,
+  ServiceBenefit,
+  ServiceFeature,
+  ServiceProcessStep,
+  ServiceAudienceItem,
+  ServiceFaqItem,
+  ServicePillar,
+} from "@/types/service";
 import MediaPickerModal from "./MediaPickerModal";
 import { normalizePhotoUrl } from "@/lib/team/formatters";
 
@@ -24,6 +33,32 @@ interface ServiceEditorProps {
   initialData?: ServiceItem;
   isNew?: boolean;
 }
+
+type EditorSectionId =
+  | "intro"
+  | "content"
+  | "process"
+  | "audience"
+  | "faqs"
+  | "cta"
+  | "seo";
+
+type ImageTarget =
+  | "thumbnailImage"
+  | "heroImage"
+  | "ogImage"
+  | { type: "featureImage"; index: number }
+  | null;
+
+const EDITOR_SECTIONS: Array<{ id: EditorSectionId; number: string; label: string }> = [
+  { id: "intro", number: "1", label: "Page Introduction" },
+  { id: "content", number: "2", label: "Service Content" },
+  { id: "process", number: "3", label: "How We Work" },
+  { id: "audience", number: "4", label: "Who We Help" },
+  { id: "faqs", number: "5", label: "FAQs" },
+  { id: "cta", number: "6", label: "Closing Consultation" },
+  { id: "seo", number: "7", label: "SEO & Publishing" },
+];
 
 const AVAILABLE_ICONS = [
   "LineChart",
@@ -38,16 +73,105 @@ const AVAILABLE_ICONS = [
   "Landmark",
   "Compass",
   "Target",
+  "FileText",
+  "Home",
+  "Armchair",
+  "ClipboardList",
+  "BarChart3",
+  "RotateCcw",
 ];
+
+function moveArrayItem<T>(items: T[], fromIndex: number, direction: -1 | 1): T[] {
+  const toIndex = fromIndex + direction;
+  if (toIndex < 0 || toIndex >= items.length) return items;
+  const copy = [...items];
+  const [moved] = copy.splice(fromIndex, 1);
+  copy.splice(toIndex, 0, moved);
+  return copy;
+}
+
+interface RepeatableControlsProps {
+  index: number;
+  total: number;
+  isConfirmingDelete: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  onRequestDelete: () => void;
+  onConfirmDelete: () => void;
+  onCancelDelete: () => void;
+}
+
+function RepeatableControls({
+  index,
+  total,
+  isConfirmingDelete,
+  onMoveUp,
+  onMoveDown,
+  onRequestDelete,
+  onConfirmDelete,
+  onCancelDelete,
+}: RepeatableControlsProps) {
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        onClick={onMoveUp}
+        disabled={index === 0}
+        className="p-1.5 border border-[#E5DFD5] bg-[#FFFFFF] text-[#172B46]/70 hover:text-[#172B46] hover:border-[#B08D57] rounded-xs disabled:opacity-30 cursor-pointer"
+        title="Move up"
+      >
+        <ArrowUp className="w-3.5 h-3.5" />
+      </button>
+      <button
+        type="button"
+        onClick={onMoveDown}
+        disabled={index === total - 1}
+        className="p-1.5 border border-[#E5DFD5] bg-[#FFFFFF] text-[#172B46]/70 hover:text-[#172B46] hover:border-[#B08D57] rounded-xs disabled:opacity-30 cursor-pointer"
+        title="Move down"
+      >
+        <ArrowDown className="w-3.5 h-3.5" />
+      </button>
+
+      {isConfirmingDelete ? (
+        <div className="flex items-center gap-1 ml-1">
+          <button
+            type="button"
+            onClick={onConfirmDelete}
+            className="px-2 py-1 bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider rounded-xs hover:bg-red-700 cursor-pointer"
+          >
+            Confirm
+          </button>
+          <button
+            type="button"
+            onClick={onCancelDelete}
+            className="px-2 py-1 bg-[#FFFFFF] border border-[#E5DFD5] text-[#172B46] text-[10px] font-semibold rounded-xs hover:bg-[#F7F5F0] cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={onRequestDelete}
+          className="p-1.5 border border-red-200 bg-[#FFFFFF] text-red-600 hover:bg-red-50 rounded-xs ml-1 cursor-pointer"
+          title="Delete item"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      )}
+    </div>
+  );
+}
 
 export default function ServiceEditor({ initialData, isNew = false }: ServiceEditorProps) {
   const router = useRouter();
 
-  const [activeTab, setActiveTab] = useState<"general" | "content" | "benefits" | "seo">("general");
+  const [activeSection, setActiveSection] = useState<EditorSectionId>("intro");
   const [loading, setLoading] = useState(false);
   const [notification, setNotification] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [imagePickerTarget, setImagePickerTarget] = useState<"thumbnailImage" | "heroImage" | null>(null);
+  const [imagePickerTarget, setImagePickerTarget] = useState<ImageTarget>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [pendingItemDelete, setPendingItemDelete] = useState<{ group: string; index: number } | null>(null);
   const [isDirty, setIsDirty] = useState(false);
 
   useEffect(() => {
@@ -61,7 +185,6 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [isDirty]);
 
-  // Form State
   const [formData, setFormData] = useState<ServiceFormData>({
     title: initialData?.title || "",
     slug: initialData?.slug || "",
@@ -70,33 +193,39 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
     heroHeading: initialData?.heroHeading || "",
     heroSubtext: initialData?.heroSubtext || "",
     heroImage: initialData?.heroImage || "/images/services/investment-advisory-hero.png",
+    heroImageAlt: initialData?.heroImageAlt || "",
     thumbnailImage: initialData?.thumbnailImage || "/images/services/investment-advisory.png",
     thumbnailAlt: initialData?.thumbnailAlt || "",
     iconName: initialData?.iconName || "LineChart",
     pillarCategory: initialData?.pillarCategory || "PERFORM",
     pillarOrder: initialData?.pillarOrder ?? 1,
-    benefits: initialData?.benefits || [
-      { title: "Goal-Oriented", description: "Invest with a clear purpose and measurable outcomes.", icon: "Target" },
-      { title: "Institutional Rigor", description: "Evidence-based asset allocation and risk management.", icon: "TrendingUp" },
-    ],
-    features: initialData?.features || [],
-    processSteps: initialData?.processSteps || [
-      { step: 1, title: "Understand", description: "Assess goals and current asset structure." },
-      { step: 2, title: "Plan", description: "Design an institutional strategy blueprint." },
-      { step: 3, title: "Invest", description: "Execute diversified portfolio implementation." },
-      { step: 4, title: "Review", description: "Continuous rebalancing and performance monitoring." },
-    ],
-    ctaHeading: initialData?.ctaHeading || "Let's Build Your Wealth Plan",
+    contentHeading: initialData?.contentHeading || "",
+    benefits: Array.isArray(initialData?.benefits) ? initialData.benefits : [],
+    features: Array.isArray(initialData?.features) ? initialData.features : [],
+    processHeading: initialData?.processHeading || "",
+    processSubtext: initialData?.processSubtext || "",
+    processSteps: Array.isArray(initialData?.processSteps) ? initialData.processSteps : [],
+    whoWeHelpHeading: initialData?.whoWeHelpHeading || "Who We Help",
+    whoWeHelp: Array.isArray(initialData?.whoWeHelp) ? initialData.whoWeHelp : [],
+    faqs: Array.isArray(initialData?.faqs) ? initialData.faqs : [],
+    ctaHeading: initialData?.ctaHeading || "",
+    ctaDescription: initialData?.ctaDescription || "",
     ctaButtonText: initialData?.ctaButtonText || "Book a Consultation",
     ctaButtonUrl: initialData?.ctaButtonUrl || "/consultation",
     seoTitle: initialData?.seoTitle || "",
     seoDescription: initialData?.seoDescription || "",
     ogImage: initialData?.ogImage || "",
     status: initialData?.status || "DRAFT",
-    displayOrder: initialData?.displayOrder || 1,
+    displayOrder: initialData?.displayOrder ?? 1,
   });
 
+  const updateField = <K extends keyof ServiceFormData>(key: K, value: ServiceFormData[K]) => {
+    setIsDirty(true);
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
   const handleTitleChange = (val: string) => {
+    setIsDirty(true);
     setFormData((prev) => {
       const next = { ...prev, title: val };
       if (isNew && !prev.slug) {
@@ -112,65 +241,66 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
     });
   };
 
-  const handleBenefitChange = (index: number, field: keyof ServiceBenefit, val: string) => {
+  // Repeatable group helpers
+  const updateBenefit = (index: number, field: keyof ServiceBenefit, val: string) => {
     const list = [...(formData.benefits || [])];
     list[index] = { ...list[index], [field]: val };
-    setFormData({ ...formData, benefits: list });
+    updateField("benefits", list);
   };
 
-  const addBenefit = () => {
-    const list = [...(formData.benefits || [])];
-    list.push({ title: "New Benefit", description: "Describe the specific client advantage.", icon: "CheckCircle" });
-    setFormData({ ...formData, benefits: list });
+  const updateFeature = (index: number, field: keyof ServiceFeature, val: string) => {
+    const list = [...(formData.features || [])];
+    list[index] = { ...list[index], [field]: val };
+    updateField("features", list);
   };
 
-  const removeBenefit = (index: number) => {
-    const list = [...(formData.benefits || [])];
-    list.splice(index, 1);
-    setFormData({ ...formData, benefits: list });
-  };
-
-  const handleProcessChange = (index: number, field: keyof ServiceProcessStep, val: any) => {
+  const updateProcessStep = (index: number, field: keyof ServiceProcessStep, val: string | number) => {
     const list = [...(formData.processSteps || [])];
     list[index] = { ...list[index], [field]: val };
-    setFormData({ ...formData, processSteps: list });
+    updateField("processSteps", list);
   };
 
-  const addProcessStep = () => {
-    const list = [...(formData.processSteps || [])];
-    const nextStep = list.length + 1;
-    list.push({ step: nextStep, title: `Stage ${nextStep}`, description: "Action step detail." });
-    setFormData({ ...formData, processSteps: list });
+  const reorderProcessSteps = (fromIndex: number, dir: -1 | 1) => {
+    const moved = moveArrayItem(formData.processSteps || [], fromIndex, dir).map((s, idx) => ({
+      ...s,
+      step: idx + 1,
+    }));
+    updateField("processSteps", moved);
   };
 
-  const removeProcessStep = (index: number) => {
-    const list = [...(formData.processSteps || [])];
-    list.splice(index, 1);
-    setFormData({ ...formData, processSteps: list });
+  const updateAudience = (index: number, field: keyof ServiceAudienceItem, val: string) => {
+    const list = [...(formData.whoWeHelp || [])];
+    list[index] = { ...list[index], [field]: val };
+    updateField("whoWeHelp", list);
+  };
+
+  const updateFaq = (index: number, field: keyof ServiceFaqItem, val: string) => {
+    const list = [...(formData.faqs || [])];
+    list[index] = { ...list[index], [field]: val };
+    updateField("faqs", list);
   };
 
   const handleSave = async (overrideStatus?: "DRAFT" | "PUBLISHED") => {
     setNotification(null);
 
     if (!formData.title.trim()) {
-      setNotification({ type: "error", text: "Service Title is required." });
-      setActiveTab("general");
+      setNotification({ type: "error", text: "Service Name is required." });
+      setActiveSection("intro");
       return;
     }
     if (!formData.slug.trim()) {
       setNotification({ type: "error", text: "URL Slug is required." });
-      setActiveTab("general");
+      setActiveSection("intro");
       return;
     }
     if (!formData.shortDesc.trim()) {
-      setNotification({ type: "error", text: "Short Description is required for cards." });
-      setActiveTab("general");
+      setNotification({ type: "error", text: "Card Short Description is required." });
+      setActiveSection("intro");
       return;
     }
 
     setLoading(true);
-
-    const payload = {
+    const payload: ServiceFormData = {
       ...formData,
       status: overrideStatus || formData.status,
     };
@@ -192,14 +322,14 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
 
       setNotification({
         type: "success",
-        text: `Service "${payload.title}" saved successfully as ${payload.status}!`,
+        text: `Service "${payload.title}" saved successfully (${payload.status}).`,
       });
       setIsDirty(false);
 
       if (isNew && resData.service?.id) {
         setTimeout(() => {
           router.push(`/admin/services/${resData.service.id}/edit`);
-        }, 1000);
+        }, 800);
       } else {
         setFormData((prev) => ({ ...prev, status: payload.status }));
       }
@@ -210,30 +340,32 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
     }
   };
 
-  const handleDelete = async () => {
+  const handleDeleteService = async () => {
     if (!initialData?.id) return;
     setLoading(true);
     try {
-      const res = await fetch(`/api/admin/services/${initialData.id}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(`/api/admin/services/${initialData.id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Failed to delete service");
       router.push("/admin/services");
     } catch (err: any) {
-      setNotification({ type: "error", text: err.message || "Failed to delete" });
+      setNotification({ type: "error", text: err.message || "Failed to delete service." });
       setLoading(false);
       setDeleteConfirmOpen(false);
     }
   };
 
+  const isConfirming = (group: string, index: number) =>
+    pendingItemDelete?.group === group && pendingItemDelete?.index === index;
+
   return (
-    <div className="space-y-6 w-full pb-20">
-      {/* Top Navigation & Action Header */}
+    <div className="space-y-6 w-full pb-24">
+      {/* Header & Top Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5DFD5]">
         <div className="flex items-center gap-3">
           <Link
             href="/admin/services"
             className="p-2 border border-[#E5DFD5] bg-[#FFFFFF] hover:bg-[#F7F5F0] rounded-sm text-[#172B46] transition-colors"
+            title="Back to Services"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
@@ -247,15 +379,14 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
           </div>
         </div>
 
-        {/* Global Action Buttons */}
         <div className="flex flex-wrap items-center gap-2.5">
-          {!isNew && (
+          {!isNew && formData.slug && (
             <Link
               href={`/services/${formData.slug}`}
               target="_blank"
               className="inline-flex items-center gap-1.5 border border-[#172B46]/30 bg-[#FFFFFF] text-[#172B46] hover:border-[#B08D57] hover:text-[#B08D57] px-3.5 py-2 rounded-sm text-xs font-semibold tracking-wider transition-colors"
             >
-              <Eye className="w-3.5 h-3.5" /> Preview Page
+              <Eye className="w-3.5 h-3.5" /> View Public Page
             </Link>
           )}
 
@@ -263,7 +394,7 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
             type="button"
             onClick={() => handleSave("DRAFT")}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 border border-[#E5DFD5] bg-[#FFFFFF] hover:bg-[#F7F5F0] text-[#172B46] px-4 py-2 rounded-sm text-xs font-semibold tracking-wider uppercase transition-colors"
+            className="inline-flex items-center gap-1.5 border border-[#E5DFD5] bg-[#FFFFFF] hover:bg-[#F7F5F0] text-[#172B46] px-4 py-2 rounded-sm text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50"
           >
             Save Draft
           </button>
@@ -272,17 +403,17 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
             type="button"
             onClick={() => handleSave("PUBLISHED")}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] px-5 py-2 rounded-sm text-xs font-bold tracking-wider uppercase transition-all shadow-xs"
+            className="inline-flex items-center gap-1.5 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] px-5 py-2 rounded-sm text-xs font-bold tracking-wider uppercase transition-all shadow-xs cursor-pointer disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5 text-[#C9A975]" />
-            {formData.status === "PUBLISHED" ? "Update Live Service" : "Publish to Site"}
+            {formData.status === "PUBLISHED" ? "Save & Update Live" : "Publish Service"}
           </button>
 
           {!isNew && (
             <button
               type="button"
               onClick={() => setDeleteConfirmOpen(true)}
-              className="p-2 border border-red-200 text-red-600 hover:bg-red-50 rounded-sm transition-colors"
+              className="p-2 border border-red-200 text-red-600 hover:bg-red-50 rounded-sm transition-colors cursor-pointer"
               title="Delete Service"
             >
               <Trash2 className="w-4 h-4" />
@@ -291,7 +422,7 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
         </div>
       </div>
 
-      {/* Notification Toast */}
+      {/* Status Toast */}
       {notification && (
         <div
           className={`p-4 rounded-sm border-l-4 flex items-center justify-between text-xs ${
@@ -309,91 +440,76 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
             <span>{notification.text}</span>
           </div>
           <button
+            type="button"
             onClick={() => setNotification(null)}
-            className="text-xs font-bold uppercase tracking-wider hover:underline"
+            className="text-xs font-bold uppercase tracking-wider hover:underline cursor-pointer"
           >
             Dismiss
           </button>
         </div>
       )}
 
-      {/* Navigation Tabs */}
-      <div className="flex border-b border-[#E5DFD5] bg-[#FFFFFF] rounded-t-sm px-4 pt-2">
-        <button
-          type="button"
-          onClick={() => setActiveTab("general")}
-          className={`px-4 py-2.5 text-xs font-semibold tracking-wider border-b-2 transition-colors ${
-            activeTab === "general"
-              ? "border-[#B08D57] text-[#172B46]"
-              : "border-transparent text-[#172B46]/60 hover:text-[#172B46]"
-          }`}
-        >
-          1. General & Card Presentation
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("content")}
-          className={`px-4 py-2.5 text-xs font-semibold tracking-wider border-b-2 transition-colors ${
-            activeTab === "content"
-              ? "border-[#B08D57] text-[#172B46]"
-              : "border-transparent text-[#172B46]/60 hover:text-[#172B46]"
-          }`}
-        >
-          2. Hero & Detailed Narrative
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("benefits")}
-          className={`px-4 py-2.5 text-xs font-semibold tracking-wider border-b-2 transition-colors ${
-            activeTab === "benefits"
-              ? "border-[#B08D57] text-[#172B46]"
-              : "border-transparent text-[#172B46]/60 hover:text-[#172B46]"
-          }`}
-        >
-          3. Value Pillars & 4-Stage Process
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("seo")}
-          className={`px-4 py-2.5 text-xs font-semibold tracking-wider border-b-2 transition-colors ${
-            activeTab === "seo"
-              ? "border-[#B08D57] text-[#172B46]"
-              : "border-transparent text-[#172B46]/60 hover:text-[#172B46]"
-          }`}
-        >
-          4. SEO & Social Metadata
-        </button>
+      {/* 7-Section Step Navigation */}
+      <div className="bg-[#FFFFFF] border border-[#E5DFD5] rounded-t-sm p-2 flex flex-wrap gap-1.5">
+        {EDITOR_SECTIONS.map((sec) => {
+          const active = activeSection === sec.id;
+          return (
+            <button
+              key={sec.id}
+              type="button"
+              onClick={() => {
+                setPendingItemDelete(null);
+                setActiveSection(sec.id);
+              }}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xs text-xs font-semibold transition-colors cursor-pointer ${
+                active
+                  ? "bg-[#172B46] text-[#FFFFFF]"
+                  : "bg-[#F7F5F0]/70 text-[#172B46]/75 hover:bg-[#F7F5F0] hover:text-[#172B46]"
+              }`}
+            >
+              <span
+                className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                  active ? "bg-[#B08D57] text-[#FFFFFF]" : "bg-[#E5DFD5] text-[#172B46]"
+                }`}
+              >
+                {sec.number}
+              </span>
+              <span>{sec.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Form Content Body */}
+      {/* Section Body */}
       <div className="bg-[#FFFFFF] p-6 sm:p-8 rounded-b-sm border border-t-0 border-[#E5DFD5] shadow-xs space-y-6">
-        {/* TAB 1: GENERAL & CARDS */}
-        {activeTab === "general" && (
+        {/* 1. PAGE INTRODUCTION */}
+        {activeSection === "intro" && (
           <div className="space-y-6">
+            <div className="border-b border-[#E5DFD5] pb-3">
+              <h2 className="text-base font-bold text-[#172B46]">1. Page Introduction &amp; Homepage Card</h2>
+              <p className="text-xs text-[#172B46]/65 mt-0.5">
+                Controls the service name, homepage pillar placement, hero banner, and summary card.
+              </p>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                  Service Title *
+                  Service Name *
                 </label>
                 <input
                   type="text"
                   required
                   value={formData.title}
                   onChange={(e) => handleTitleChange(e.target.value)}
-                  placeholder="e.g. Investment Advisory"
+                  placeholder="e.g. Retirement Planning"
                   className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
                 />
-                <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
-                  Displayed on public cards, navigation dropdown and headers.
-                </p>
               </div>
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                  URL Slug *
+                  Page URL Address *
                 </label>
                 <div className="flex items-center">
                   <span className="px-3 py-2.5 bg-[#E5DFD5]/60 text-xs text-[#172B46]/70 border border-r-0 border-[#E5DFD5] rounded-l-sm font-mono">
@@ -404,201 +520,54 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
                     required
                     value={formData.slug}
                     onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        slug: e.target.value
+                      updateField(
+                        "slug",
+                        e.target.value
                           .toLowerCase()
                           .replace(/[^a-z0-9]+/g, "-")
-                          .replace(/^-|-$/g, ""),
-                      })
+                          .replace(/^-|-$/g, "")
+                      )
                     }
-                    placeholder="investment-advisory"
                     className="w-full px-3 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-r-sm font-mono"
                   />
                 </div>
-                <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
-                  Unique path identifier used in dynamic route <code>/services/[slug]</code>.
+                <p className="text-[11px] text-[#172B46]/60 mt-1">
+                  Avoid changing this on live services unless necessary so existing links stay valid.
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
                   3P Philosophy Pillar *
                 </label>
                 <select
                   value={formData.pillarCategory || "PERFORM"}
-                  onChange={(e) => {
-                    setIsDirty(true);
-                    setFormData({ ...formData, pillarCategory: e.target.value as ServicePillar });
-                  }}
-                  className="w-full px-3.5 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm font-semibold text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                  onChange={(e) => updateField("pillarCategory", e.target.value as ServicePillar)}
+                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm font-semibold text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
                 >
-                  <option value="PROTECT">PROTECT (Safeguard)</option>
-                  <option value="PERFORM">PERFORM (Capital Work)</option>
-                  <option value="PRESERVE">PRESERVE (Future)</option>
+                  <option value="PROTECT">PROTECT — Safeguard What Matters</option>
+                  <option value="PERFORM">PERFORM — Make Your Capital Work</option>
+                  <option value="PRESERVE">PRESERVE — Secure Your Financial Future</option>
                 </select>
-                <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
-                  Homepage section grouping.
-                </p>
               </div>
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                  Pillar Order
+                  Order Within Pillar
                 </label>
                 <input
                   type="number"
                   min={0}
                   value={formData.pillarOrder ?? 1}
-                  onChange={(e) => {
-                    setIsDirty(true);
-                    setFormData({ ...formData, pillarOrder: parseInt(e.target.value) || 0 });
-                  }}
-                  className="w-full px-3.5 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                  onChange={(e) => updateField("pillarOrder", parseInt(e.target.value) || 0)}
+                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
                 />
-                <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
-                  Order within chosen pillar.
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                  Menu Order
-                </label>
-                <input
-                  type="number"
-                  value={formData.displayOrder}
-                  onChange={(e) => {
-                    setIsDirty(true);
-                    setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 1 });
-                  }}
-                  className="w-full px-3.5 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
-                />
-                <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
-                  Global menu &amp; /services order.
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                  Service Icon
-                </label>
-                <select
-                  value={formData.iconName || "LineChart"}
-                  onChange={(e) => {
-                    setIsDirty(true);
-                    setFormData({ ...formData, iconName: e.target.value });
-                  }}
-                  className="w-full px-3.5 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
-                >
-                  {AVAILABLE_ICONS.map((icon) => (
-                    <option key={icon} value={icon}>
-                      {icon}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
-                  Icon for detail highlights.
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                  Visibility Status
-                </label>
-                <select
-                  value={formData.status}
-                  onChange={(e) => {
-                    setIsDirty(true);
-                    setFormData({ ...formData, status: e.target.value as "DRAFT" | "PUBLISHED" });
-                  }}
-                  className="w-full px-3.5 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
-                >
-                  <option value="DRAFT">Draft (Hidden)</option>
-                  <option value="PUBLISHED">Published (Live)</option>
-                </select>
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                Card Short Description *
-              </label>
-              <textarea
-                rows={2}
-                required
-                value={formData.shortDesc}
-                onChange={(e) => setFormData({ ...formData, shortDesc: e.target.value })}
-                placeholder="Build a diversified, goal-based investment portfolio."
-                className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
-              />
-              <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
-                Concise 1-2 sentence description shown on the homepage Comprehensive Wealth Solutions card.
-              </p>
-            </div>
-
-            {/* Thumbnail Image Picker */}
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                Card Thumbnail Image
-              </label>
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <div className="w-28 h-18 relative bg-[#F7F5F0] rounded-sm overflow-hidden border border-[#E5DFD5] shrink-0">
-                  <Image
-                    src={formData.thumbnailImage || "/images/services/investment-advisory.png"}
-                    alt="Thumbnail preview"
-                    fill
-                    sizes="112px"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="space-y-2 flex-1 w-full">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={formData.thumbnailImage || ""}
-                      onChange={(e) => setFormData({ ...formData, thumbnailImage: e.target.value })}
-                      placeholder="/images/services/investment-advisory.png"
-                      className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#E5DFD5] text-xs text-[#172B46] font-mono focus:outline-none focus:border-[#B08D57] rounded-sm"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setImagePickerTarget("thumbnailImage")}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] text-xs font-semibold rounded-sm whitespace-nowrap transition-colors"
-                    >
-                      <ImageIcon className="w-3.5 h-3.5" /> Choose Image
-                    </button>
-                  </div>
-                  <p className="text-[11px] text-[#172B46]/60 font-light">
-                    Select an authentic curated photo from the media library or paste a custom URL.
-                  </p>
-                  <div className="pt-1">
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
-                      Card Image Alt Text
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.thumbnailAlt || ""}
-                      onChange={(e) => {
-                        setIsDirty(true);
-                        setFormData({ ...formData, thumbnailAlt: e.target.value });
-                      }}
-                      placeholder={formData.title ? `${formData.title} — Vantage Wealth` : "Descriptive alt text for accessibility"}
-                      className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: HERO & DETAILED CONTENT */}
-        {activeTab === "content" && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 border-t border-[#E5DFD5]">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
                   Page Hero Heading
@@ -606,115 +575,116 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
                 <input
                   type="text"
                   value={formData.heroHeading || ""}
-                  onChange={(e) => setFormData({ ...formData, heroHeading: e.target.value })}
-                  placeholder="e.g. Investment Advisory"
+                  onChange={(e) => updateField("heroHeading", e.target.value)}
+                  placeholder={formData.title || "Main headline at top of service page"}
                   className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                  Page Hero Subtext
+                  Page Hero Introduction
                 </label>
-                <input
-                  type="text"
+                <textarea
+                  rows={2}
                   value={formData.heroSubtext || ""}
-                  onChange={(e) => setFormData({ ...formData, heroSubtext: e.target.value })}
-                  placeholder="Build a diversified, goal-based investment portfolio aligned with your risk profile..."
-                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                  onChange={(e) => updateField("heroSubtext", e.target.value)}
+                  placeholder="Brief 1-2 sentence introduction shown below the hero heading."
+                  className="w-full px-4 py-2 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
                 />
               </div>
             </div>
 
             {/* Hero Image */}
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                Hero Photographic Asset
+            <div className="p-4 bg-[#FAF8F5] border border-[#E5DFD5] rounded-sm space-y-3">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46]">
+                Page Hero Photograph
               </label>
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <div className="w-40 h-20 relative bg-[#F7F5F0] rounded-sm overflow-hidden border border-[#E5DFD5] shrink-0">
+                <div className="w-44 h-24 relative bg-[#FFFFFF] rounded-sm overflow-hidden border border-[#E5DFD5] shrink-0">
                   <Image
                     src={formData.heroImage || "/images/services/investment-advisory-hero.png"}
-                    alt="Hero asset preview"
+                    alt={formData.heroImageAlt || formData.title || "Hero preview"}
                     fill
-                    sizes="160px"
+                    sizes="176px"
                     className="object-cover"
                   />
                 </div>
-                <div className="space-y-2 flex-1 w-full">
+                <div className="flex-1 w-full space-y-2.5">
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
                       value={formData.heroImage || ""}
-                      onChange={(e) => setFormData({ ...formData, heroImage: e.target.value })}
-                      className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#E5DFD5] text-xs text-[#172B46] font-mono focus:outline-none focus:border-[#B08D57] rounded-sm"
+                      onChange={(e) => updateField("heroImage", e.target.value)}
+                      className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-mono text-[#172B46] rounded-sm"
                     />
                     <button
                       type="button"
                       onClick={() => setImagePickerTarget("heroImage")}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] text-xs font-semibold rounded-sm whitespace-nowrap transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] text-xs font-semibold rounded-sm whitespace-nowrap transition-colors cursor-pointer"
                     >
-                      <ImageIcon className="w-3.5 h-3.5" /> Choose Image
+                      <ImageIcon className="w-3.5 h-3.5" /> Media Library
                     </button>
                   </div>
-                  <p className="text-[11px] text-[#172B46]/60 font-light">
-                    Large photographic element displayed on the right side of the service page hero.
-                  </p>
+                  <input
+                    type="text"
+                    value={formData.heroImageAlt || ""}
+                    onChange={(e) => updateField("heroImageAlt", e.target.value)}
+                    placeholder="Hero image description (alt text for accessibility)"
+                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
+                  />
                 </div>
               </div>
             </div>
 
-            {/* Detailed Narrative */}
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                Detailed Service Narrative & Philosophy
-              </label>
-              <textarea
-                rows={6}
-                value={formData.fullDesc || ""}
-                onChange={(e) => setFormData({ ...formData, fullDesc: e.target.value })}
-                placeholder="Provide a comprehensive explanation of how your advisory team approaches this practice area, manages risk, and delivers institutional results..."
-                className="w-full px-4 py-3 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm leading-relaxed"
-              />
-            </div>
+            {/* Homepage Card Presentation */}
+            <div className="p-4 bg-[#FAF8F5] border border-[#E5DFD5] rounded-sm space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                  Homepage Card Summary Description *
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  value={formData.shortDesc}
+                  onChange={(e) => updateField("shortDesc", e.target.value)}
+                  placeholder="Concise 1-2 sentence summary shown on the homepage and services directory."
+                  className="w-full px-4 py-2 bg-[#FFFFFF] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                />
+              </div>
 
-            {/* CTA Section Config */}
-            <div className="p-5 bg-[#F7F5F0] rounded-sm border border-[#E5DFD5] space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#172B46]">
-                Bottom Call-to-Action (CTA) Settings
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#172B46] mb-1">
-                    CTA Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.ctaHeading || ""}
-                    onChange={(e) => setFormData({ ...formData, ctaHeading: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div className="w-36 h-22 relative bg-[#FFFFFF] rounded-sm overflow-hidden border border-[#E5DFD5] shrink-0">
+                  <Image
+                    src={formData.thumbnailImage || "/images/services/investment-advisory.png"}
+                    alt={formData.thumbnailAlt || formData.title || "Card preview"}
+                    fill
+                    sizes="144px"
+                    className="object-cover"
                   />
                 </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#172B46] mb-1">
-                    Button Text
-                  </label>
+                <div className="flex-1 w-full space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={formData.thumbnailImage || ""}
+                      onChange={(e) => updateField("thumbnailImage", e.target.value)}
+                      className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-mono text-[#172B46] rounded-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setImagePickerTarget("thumbnailImage")}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] text-xs font-semibold rounded-sm whitespace-nowrap transition-colors cursor-pointer"
+                    >
+                      <ImageIcon className="w-3.5 h-3.5" /> Media Library
+                    </button>
+                  </div>
                   <input
                     type="text"
-                    value={formData.ctaButtonText || ""}
-                    onChange={(e) => setFormData({ ...formData, ctaButtonText: e.target.value })}
+                    value={formData.thumbnailAlt || ""}
+                    onChange={(e) => updateField("thumbnailAlt", e.target.value)}
+                    placeholder="Card image description (alt text)"
                     className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#172B46] mb-1">
-                    Button Destination URL
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.ctaButtonUrl || ""}
-                    onChange={(e) => setFormData({ ...formData, ctaButtonUrl: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm font-mono"
                   />
                 </div>
               </div>
@@ -722,135 +692,615 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
           </div>
         )}
 
-        {/* TAB 3: VALUE PILLARS & 4-STAGE PROCESS */}
-        {activeTab === "benefits" && (
+        {/* 2. SERVICE CONTENT */}
+        {activeSection === "content" && (
           <div className="space-y-8">
-            {/* Value Pillars List */}
+            <div className="border-b border-[#E5DFD5] pb-3">
+              <h2 className="text-base font-bold text-[#172B46]">2. Service Content, Key Benefits &amp; Scope Cards</h2>
+              <p className="text-xs text-[#172B46]/65 mt-0.5">
+                Explain what this service covers, why it matters, and the key solutions offered.
+              </p>
+            </div>
+
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-[#172B46]">
-                    Core Value Pillars (Why Choose This Service)
-                  </h3>
-                  <p className="text-xs text-[#172B46]/60 font-light">
-                    4 structured advantage cards displayed on the service page.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={addBenefit}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#172B46] text-[#FFFFFF] hover:bg-[#B08D57] rounded-sm text-xs font-semibold transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Pillar
-                </button>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                  Introduction Section Heading
+                </label>
+                <input
+                  type="text"
+                  value={formData.contentHeading || ""}
+                  onChange={(e) => updateField("contentHeading", e.target.value)}
+                  placeholder={`Why ${formData.title || "This Service"} Matters`}
+                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {formData.benefits?.map((benefit, idx) => (
-                  <div
-                    key={idx}
-                    className="p-4 bg-[#F7F5F0] border border-[#E5DFD5] rounded-sm space-y-3 relative group"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase text-[#B08D57] tracking-wider">
-                        Pillar #{idx + 1}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeBenefit(idx)}
-                        className="text-red-600 hover:text-red-800 p-1"
-                        title="Remove Pillar"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    <div>
-                      <input
-                        type="text"
-                        value={benefit.title}
-                        onChange={(e) => handleBenefitChange(idx, "title", e.target.value)}
-                        placeholder="Pillar Title"
-                        className="w-full px-3 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-semibold text-[#172B46] rounded-sm mb-2"
-                      />
-                      <textarea
-                        rows={2}
-                        value={benefit.description}
-                        onChange={(e) => handleBenefitChange(idx, "description", e.target.value)}
-                        placeholder="Pillar Description"
-                        className="w-full px-3 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
-                      />
-                    </div>
-                  </div>
-                ))}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                  Main Narrative
+                </label>
+                <textarea
+                  rows={4}
+                  value={formData.fullDesc || ""}
+                  onChange={(e) => updateField("fullDesc", e.target.value)}
+                  placeholder="Write in clear, everyday language explaining how Vantage Wealth helps clients in this area."
+                  className="w-full px-4 py-3 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm leading-relaxed"
+                />
               </div>
             </div>
 
-            {/* 4-Stage Process Steps */}
+            {/* Key Benefits (Repeatable) */}
+            <div className="space-y-4 pt-4 border-t border-[#E5DFD5]">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-[#172B46]">Key Benefits &amp; Advantages</h3>
+                  <p className="text-xs text-[#172B46]/60">Displayed beside the main narrative (recommended: 4 items).</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateField("benefits", [
+                      ...(formData.benefits || []),
+                      { title: "New Benefit", description: "Describe how this helps the client.", icon: "CheckCircle2" },
+                    ])
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] rounded-sm text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Benefit
+                </button>
+              </div>
+
+              {(formData.benefits || []).length === 0 ? (
+                <div className="p-6 text-center text-xs text-[#172B46]/60 bg-[#FAF8F5] border border-dashed border-[#E5DFD5] rounded-sm">
+                  No benefits added yet. Click &ldquo;Add Benefit&rdquo; to create one.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {(formData.benefits || []).map((benefit, idx) => (
+                    <div key={idx} className="p-4 bg-[#FAF8F5] border border-[#E5DFD5] rounded-sm space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase text-[#B08D57] tracking-wider">
+                          Benefit #{idx + 1}
+                        </span>
+                        <RepeatableControls
+                          index={idx}
+                          total={(formData.benefits || []).length}
+                          isConfirmingDelete={isConfirming("benefits", idx)}
+                          onMoveUp={() => updateField("benefits", moveArrayItem(formData.benefits || [], idx, -1))}
+                          onMoveDown={() => updateField("benefits", moveArrayItem(formData.benefits || [], idx, 1))}
+                          onRequestDelete={() => setPendingItemDelete({ group: "benefits", index: idx })}
+                          onConfirmDelete={() => {
+                            const next = [...(formData.benefits || [])];
+                            next.splice(idx, 1);
+                            updateField("benefits", next);
+                            setPendingItemDelete(null);
+                          }}
+                          onCancelDelete={() => setPendingItemDelete(null)}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input
+                          type="text"
+                          value={benefit.title}
+                          onChange={(e) => updateBenefit(idx, "title", e.target.value)}
+                          placeholder="Benefit Title"
+                          className="sm:col-span-2 px-3 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-semibold text-[#172B46] rounded-sm"
+                        />
+                        <select
+                          value={benefit.icon || "CheckCircle2"}
+                          onChange={(e) => updateBenefit(idx, "icon", e.target.value)}
+                          className="px-2 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
+                        >
+                          {AVAILABLE_ICONS.map((ic) => (
+                            <option key={ic} value={ic}>
+                              {ic}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <textarea
+                        rows={2}
+                        value={benefit.description}
+                        onChange={(e) => updateBenefit(idx, "description", e.target.value)}
+                        placeholder="Short explanation in plain language"
+                        className="w-full px-3 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Service Scope Cards / Features (Repeatable) */}
             <div className="space-y-4 pt-6 border-t border-[#E5DFD5]">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-[#172B46]">
-                    Our 4-Stage Advisory Process
-                  </h3>
-                  <p className="text-xs text-[#172B46]/60 font-light">
-                    Sequential client-centric stages (e.g. 1. Understand, 2. Plan, 3. Invest, 4. Review).
+                  <h3 className="text-sm font-bold text-[#172B46]">Service Scope Cards (What This Covers)</h3>
+                  <p className="text-xs text-[#172B46]/60">
+                    Solution cards shown in the Solutions section (e.g. Term Life, Mutual Funds, LAS, SWP).
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={addProcessStep}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#172B46] text-[#FFFFFF] hover:bg-[#B08D57] rounded-sm text-xs font-semibold transition-colors"
+                  onClick={() =>
+                    updateField("features", [
+                      ...(formData.features || []),
+                      {
+                        title: "New Solution Area",
+                        description: "Describe this specific solution area.",
+                        image: formData.thumbnailImage || "/images/services/investment-advisory.png",
+                        icon: "Compass",
+                      },
+                    ])
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] rounded-sm text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Add Stage
+                  <Plus className="w-3.5 h-3.5" /> Add Solution Card
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {formData.processSteps?.map((step, idx) => (
-                  <div
-                    key={idx}
-                    className="p-4 bg-[#F7F5F0] border border-[#E5DFD5] rounded-sm space-y-2 relative"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#B08D57]">
-                        Stage 0{step.step || idx + 1}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeProcessStep(idx)}
-                        className="text-red-500 hover:text-red-700"
-                        title="Remove Stage"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+              {(formData.features || []).length === 0 ? (
+                <div className="p-6 text-center text-xs text-[#172B46]/60 bg-[#FAF8F5] border border-dashed border-[#E5DFD5] rounded-sm">
+                  No solution cards added. Section will stay hidden until at least one card is added.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {(formData.features || []).map((feat, idx) => (
+                    <div key={idx} className="p-4 bg-[#FAF8F5] border border-[#E5DFD5] rounded-sm space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase text-[#B08D57] tracking-wider">
+                          Solution Card #{idx + 1}
+                        </span>
+                        <RepeatableControls
+                          index={idx}
+                          total={(formData.features || []).length}
+                          isConfirmingDelete={isConfirming("features", idx)}
+                          onMoveUp={() => updateField("features", moveArrayItem(formData.features || [], idx, -1))}
+                          onMoveDown={() => updateField("features", moveArrayItem(formData.features || [], idx, 1))}
+                          onRequestDelete={() => setPendingItemDelete({ group: "features", index: idx })}
+                          onConfirmDelete={() => {
+                            const next = [...(formData.features || [])];
+                            next.splice(idx, 1);
+                            updateField("features", next);
+                            setPendingItemDelete(null);
+                          }}
+                          onCancelDelete={() => setPendingItemDelete(null)}
+                        />
+                      </div>
 
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input
+                          type="text"
+                          value={feat.title}
+                          onChange={(e) => updateFeature(idx, "title", e.target.value)}
+                          placeholder="Solution Title"
+                          className="sm:col-span-2 px-3 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-semibold text-[#172B46] rounded-sm"
+                        />
+                        <select
+                          value={feat.icon || "Compass"}
+                          onChange={(e) => updateFeature(idx, "icon", e.target.value)}
+                          className="px-2 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
+                        >
+                          {AVAILABLE_ICONS.map((ic) => (
+                            <option key={ic} value={ic}>
+                              {ic}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <textarea
+                        rows={2}
+                        value={feat.description}
+                        onChange={(e) => updateFeature(idx, "description", e.target.value)}
+                        placeholder="Solution description"
+                        className="w-full px-3 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
+                      />
+
+                      <div className="flex items-center gap-2.5 pt-1">
+                        <div className="w-16 h-10 relative bg-[#FFFFFF] rounded-xs overflow-hidden border border-[#E5DFD5] shrink-0">
+                          {feat.image && (
+                            <Image src={feat.image} alt={feat.title} fill sizes="64px" className="object-cover" />
+                          )}
+                        </div>
+                        <input
+                          type="text"
+                          value={feat.image || ""}
+                          onChange={(e) => updateFeature(idx, "image", e.target.value)}
+                          placeholder="/images/services/..."
+                          className="flex-1 px-2.5 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-[11px] font-mono text-[#172B46] rounded-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setImagePickerTarget({ type: "featureImage", index: idx })}
+                          className="px-2.5 py-1.5 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] text-[11px] font-semibold rounded-sm whitespace-nowrap cursor-pointer"
+                        >
+                          Choose
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* 3. HOW WE WORK */}
+        {activeSection === "process" && (
+          <div className="space-y-6">
+            <div className="border-b border-[#E5DFD5] pb-3">
+              <h2 className="text-base font-bold text-[#172B46]">3. How We Work (Step-by-Step Process)</h2>
+              <p className="text-xs text-[#172B46]/65 mt-0.5">
+                Customize the heading and numbered steps explaining how your team works with clients on this service.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                  Process Section Heading
+                </label>
+                <input
+                  type="text"
+                  value={formData.processHeading || ""}
+                  onChange={(e) => updateField("processHeading", e.target.value)}
+                  placeholder="e.g. How We Work"
+                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                  Supporting Description
+                </label>
+                <input
+                  type="text"
+                  value={formData.processSubtext || ""}
+                  onChange={(e) => updateField("processSubtext", e.target.value)}
+                  placeholder="A calm, clear process focused on your long-term goals."
+                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <h3 className="text-sm font-bold text-[#172B46]">Process Steps</h3>
+              <button
+                type="button"
+                onClick={() => {
+                  const list = formData.processSteps || [];
+                  updateField("processSteps", [
+                    ...list,
+                    { step: list.length + 1, title: `Step ${list.length + 1}`, description: "Describe this step." },
+                  ]);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] rounded-sm text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Step
+              </button>
+            </div>
+
+            {(formData.processSteps || []).length === 0 ? (
+              <div className="p-6 text-center text-xs text-[#172B46]/60 bg-[#FAF8F5] border border-dashed border-[#E5DFD5] rounded-sm">
+                No process steps configured. Add steps above to display the How We Work section.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {(formData.processSteps || []).map((step, idx) => (
+                  <div key={idx} className="p-4 bg-[#FAF8F5] border border-[#E5DFD5] rounded-sm space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#B08D57]">Step 0{idx + 1}</span>
+                      <RepeatableControls
+                        index={idx}
+                        total={(formData.processSteps || []).length}
+                        isConfirmingDelete={isConfirming("processSteps", idx)}
+                        onMoveUp={() => reorderProcessSteps(idx, -1)}
+                        onMoveDown={() => reorderProcessSteps(idx, 1)}
+                        onRequestDelete={() => setPendingItemDelete({ group: "processSteps", index: idx })}
+                        onConfirmDelete={() => {
+                          const next = [...(formData.processSteps || [])];
+                          next.splice(idx, 1);
+                          updateField(
+                            "processSteps",
+                            next.map((s, i) => ({ ...s, step: i + 1 }))
+                          );
+                          setPendingItemDelete(null);
+                        }}
+                        onCancelDelete={() => setPendingItemDelete(null)}
+                      />
+                    </div>
                     <input
                       type="text"
                       value={step.title}
-                      onChange={(e) => handleProcessChange(idx, "title", e.target.value)}
-                      placeholder="Stage Title"
+                      onChange={(e) => updateProcessStep(idx, "title", e.target.value)}
+                      placeholder="Step Title"
                       className="w-full px-3 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-semibold text-[#172B46] rounded-sm"
                     />
-
                     <textarea
-                      rows={3}
+                      rows={2}
                       value={step.description}
-                      onChange={(e) => handleProcessChange(idx, "description", e.target.value)}
-                      placeholder="Stage Description"
+                      onChange={(e) => updateProcessStep(idx, "description", e.target.value)}
+                      placeholder="Step Description"
                       className="w-full px-3 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
                     />
                   </div>
                 ))}
               </div>
+            )}
+          </div>
+        )}
+
+        {/* 4. WHO WE HELP */}
+        {activeSection === "audience" && (
+          <div className="space-y-6">
+            <div className="border-b border-[#E5DFD5] pb-3">
+              <h2 className="text-base font-bold text-[#172B46]">4. Who We Help</h2>
+              <p className="text-xs text-[#172B46]/65 mt-0.5">
+                Highlight the types of individuals, families, or business owners who benefit most from this service.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                Section Heading
+              </label>
+              <input
+                type="text"
+                value={formData.whoWeHelpHeading || ""}
+                onChange={(e) => updateField("whoWeHelpHeading", e.target.value)}
+                placeholder="Who We Help"
+                className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-[#172B46]">Client Profiles</h3>
+              <button
+                type="button"
+                onClick={() =>
+                  updateField("whoWeHelp", [
+                    ...(formData.whoWeHelp || []),
+                    { title: "New Client Profile", description: "Describe who this helps and in what situation." },
+                  ])
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] rounded-sm text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Audience Card
+              </button>
+            </div>
+
+            {(formData.whoWeHelp || []).length === 0 ? (
+              <div className="p-6 text-center text-xs text-[#172B46]/60 bg-[#FAF8F5] border border-dashed border-[#E5DFD5] rounded-sm">
+                No audience cards added. This section will remain hidden on the public page until items are added.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {(formData.whoWeHelp || []).map((item, idx) => (
+                  <div key={idx} className="p-4 bg-[#FAF8F5] border border-[#E5DFD5] rounded-sm space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase text-[#B08D57] tracking-wider">
+                        Profile #{idx + 1}
+                      </span>
+                      <RepeatableControls
+                        index={idx}
+                        total={(formData.whoWeHelp || []).length}
+                        isConfirmingDelete={isConfirming("whoWeHelp", idx)}
+                        onMoveUp={() => updateField("whoWeHelp", moveArrayItem(formData.whoWeHelp || [], idx, -1))}
+                        onMoveDown={() => updateField("whoWeHelp", moveArrayItem(formData.whoWeHelp || [], idx, 1))}
+                        onRequestDelete={() => setPendingItemDelete({ group: "whoWeHelp", index: idx })}
+                        onConfirmDelete={() => {
+                          const next = [...(formData.whoWeHelp || [])];
+                          next.splice(idx, 1);
+                          updateField("whoWeHelp", next);
+                          setPendingItemDelete(null);
+                        }}
+                        onCancelDelete={() => setPendingItemDelete(null)}
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      value={item.title}
+                      onChange={(e) => updateAudience(idx, "title", e.target.value)}
+                      placeholder="e.g. Mid-Career Professionals"
+                      className="w-full px-3 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-semibold text-[#172B46] rounded-sm"
+                    />
+                    <textarea
+                      rows={2}
+                      value={item.description}
+                      onChange={(e) => updateAudience(idx, "description", e.target.value)}
+                      placeholder="How this service helps them"
+                      className="w-full px-3 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 5. FREQUENTLY ASKED QUESTIONS */}
+        {activeSection === "faqs" && (
+          <div className="space-y-6">
+            <div className="border-b border-[#E5DFD5] pb-3 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-bold text-[#172B46]">5. Frequently Asked Questions</h2>
+                <p className="text-xs text-[#172B46]/65 mt-0.5">
+                  Answer common client questions in clear, everyday language.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  updateField("faqs", [
+                    ...(formData.faqs || []),
+                    { question: "New Question?", answer: "Clear, helpful answer." },
+                  ])
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] rounded-sm text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add FAQ
+              </button>
+            </div>
+
+            {(formData.faqs || []).length === 0 ? (
+              <div className="p-6 text-center text-xs text-[#172B46]/60 bg-[#FAF8F5] border border-dashed border-[#E5DFD5] rounded-sm">
+                No FAQs added yet. The FAQ section will remain hidden on the public page until at least one question is added.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {(formData.faqs || []).map((faq, idx) => (
+                  <div key={idx} className="p-4 bg-[#FAF8F5] border border-[#E5DFD5] rounded-sm space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase text-[#B08D57] tracking-wider">
+                        FAQ #{idx + 1}
+                      </span>
+                      <RepeatableControls
+                        index={idx}
+                        total={(formData.faqs || []).length}
+                        isConfirmingDelete={isConfirming("faqs", idx)}
+                        onMoveUp={() => updateField("faqs", moveArrayItem(formData.faqs || [], idx, -1))}
+                        onMoveDown={() => updateField("faqs", moveArrayItem(formData.faqs || [], idx, 1))}
+                        onRequestDelete={() => setPendingItemDelete({ group: "faqs", index: idx })}
+                        onConfirmDelete={() => {
+                          const next = [...(formData.faqs || [])];
+                          next.splice(idx, 1);
+                          updateField("faqs", next);
+                          setPendingItemDelete(null);
+                        }}
+                        onCancelDelete={() => setPendingItemDelete(null)}
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      value={faq.question}
+                      onChange={(e) => updateFaq(idx, "question", e.target.value)}
+                      placeholder="Question"
+                      className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-semibold text-[#172B46] rounded-sm"
+                    />
+                    <textarea
+                      rows={3}
+                      value={faq.answer}
+                      onChange={(e) => updateFaq(idx, "answer", e.target.value)}
+                      placeholder="Plain-language answer"
+                      className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 6. CLOSING CONSULTATION SECTION */}
+        {activeSection === "cta" && (
+          <div className="space-y-6">
+            <div className="border-b border-[#E5DFD5] pb-3">
+              <h2 className="text-base font-bold text-[#172B46]">6. Closing Consultation Section</h2>
+              <p className="text-xs text-[#172B46]/65 mt-0.5">
+                Configure the dark-navy consultation banner at the bottom of the service page.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                  Closing Banner Heading
+                </label>
+                <input
+                  type="text"
+                  value={formData.ctaHeading || ""}
+                  onChange={(e) => updateField("ctaHeading", e.target.value)}
+                  placeholder={`Let's Build Your ${formData.title || "Wealth"} Plan`}
+                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                  Supporting Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={formData.ctaDescription || ""}
+                  onChange={(e) => updateField("ctaDescription", e.target.value)}
+                  placeholder="Talk to our advisors and get a personalised financial roadmap for your family goals."
+                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                    Button Label
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.ctaButtonText || ""}
+                    onChange={(e) => updateField("ctaButtonText", e.target.value)}
+                    placeholder="Book a Consultation"
+                    className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                    Button Destination URL
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.ctaButtonUrl || ""}
+                    onChange={(e) => updateField("ctaButtonUrl", e.target.value)}
+                    placeholder={`/consultation?service=${formData.slug || ""}`}
+                    className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-xs font-mono text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         )}
 
-        {/* TAB 4: SEO & SOCIAL METADATA */}
-        {activeTab === "seo" && (
+        {/* 7. SEO & PUBLISHING */}
+        {activeSection === "seo" && (
           <div className="space-y-6">
+            <div className="border-b border-[#E5DFD5] pb-3">
+              <h2 className="text-base font-bold text-[#172B46]">7. SEO &amp; Publishing Settings</h2>
+              <p className="text-xs text-[#172B46]/65 mt-0.5">
+                Control public visibility, menu ordering, Google search snippets, and social sharing previews.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                  Publication Status
+                </label>
+                <select
+                  value={formData.status}
+                  onChange={(e) => updateField("status", e.target.value as "DRAFT" | "PUBLISHED" | "ARCHIVED")}
+                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm font-semibold text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                >
+                  <option value="DRAFT">Draft (Hidden from public visitors)</option>
+                  <option value="PUBLISHED">Published (Visible on site &amp; navigation)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
+                  Menu &amp; Directory Order
+                </label>
+                <input
+                  type="number"
+                  value={formData.displayOrder}
+                  onChange={(e) => updateField("displayOrder", parseInt(e.target.value) || 1)}
+                  className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                />
+              </div>
+            </div>
+
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
                 SEO Meta Title
@@ -858,13 +1308,11 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
               <input
                 type="text"
                 value={formData.seoTitle || ""}
-                onChange={(e) => setFormData({ ...formData, seoTitle: e.target.value })}
-                placeholder="Investment Advisory | Vantage Wealth"
+                onChange={(e) => updateField("seoTitle", e.target.value)}
+                placeholder={`${formData.title || "Service"} | Vantage Wealth`}
                 className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
               />
-              <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
-                Recommended length: 50-60 characters for optimal Google search appearance.
-              </p>
+              <p className="text-[11px] text-[#172B46]/60 mt-1">Recommended: 50–60 characters.</p>
             </div>
 
             <div>
@@ -874,35 +1322,39 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
               <textarea
                 rows={3}
                 value={formData.seoDescription || ""}
-                onChange={(e) => setFormData({ ...formData, seoDescription: e.target.value })}
-                placeholder="Institutional investment management, custom asset allocation, and disciplined risk-adjusted portfolio construction for discerning clients."
+                onChange={(e) => updateField("seoDescription", e.target.value)}
+                placeholder="Clear summary for Google search results."
                 className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
               />
-              <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
-                Recommended length: 140-160 characters for search engine snippets.
-              </p>
+              <p className="text-[11px] text-[#172B46]/60 mt-1">Recommended: 140–160 characters.</p>
             </div>
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-1.5">
-                Open Graph / Social Sharing Image
+                Social Sharing Image (Open Graph)
               </label>
-              <input
-                type="text"
-                value={formData.ogImage || ""}
-                onChange={(e) => setFormData({ ...formData, ogImage: e.target.value })}
-                placeholder="/images/services/investment-advisory-hero.png"
-                className="w-full px-4 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-xs text-[#172B46] font-mono focus:outline-none focus:border-[#B08D57] rounded-sm"
-              />
-              <p className="text-[11px] text-[#172B46]/60 mt-1 font-light">
-                Image shown when this service URL is shared on LinkedIn, WhatsApp or Twitter.
-              </p>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={formData.ogImage || ""}
+                  onChange={(e) => updateField("ogImage", e.target.value)}
+                  placeholder="/images/services/..."
+                  className="w-full px-3 py-2.5 bg-[#F7F5F0] border border-[#E5DFD5] text-xs font-mono text-[#172B46] rounded-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setImagePickerTarget("ogImage")}
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] text-xs font-semibold rounded-sm whitespace-nowrap transition-colors cursor-pointer"
+                >
+                  <ImageIcon className="w-3.5 h-3.5" /> Media Library
+                </button>
+              </div>
             </div>
           </div>
         )}
       </div>
 
-      {/* Floating Save Bar */}
+      {/* Floating Bottom Save Bar */}
       <div className="fixed bottom-0 left-0 md:left-64 right-0 bg-[#FFFFFF] border-t border-[#E5DFD5] p-4 px-6 flex items-center justify-between shadow-lg z-40">
         <div className="flex items-center gap-2">
           <span
@@ -911,7 +1363,8 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
             }`}
           />
           <span className="text-xs font-semibold text-[#172B46]">
-            Status: {formData.status === "PUBLISHED" ? "Live & Published" : "Draft (Unlisted)"}
+            Status: {formData.status === "PUBLISHED" ? "Live & Published" : "Draft (Hidden)"}
+            {isDirty && <span className="ml-2 text-amber-700">• Unsaved changes</span>}
           </span>
         </div>
 
@@ -920,7 +1373,7 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
             type="button"
             onClick={() => handleSave("DRAFT")}
             disabled={loading}
-            className="px-4 py-2 border border-[#E5DFD5] bg-[#FFFFFF] hover:bg-[#F7F5F0] text-[#172B46] text-xs font-semibold uppercase tracking-wider rounded-sm transition-colors"
+            className="px-4 py-2 border border-[#E5DFD5] bg-[#FFFFFF] hover:bg-[#F7F5F0] text-[#172B46] text-xs font-semibold uppercase tracking-wider rounded-sm transition-colors cursor-pointer disabled:opacity-50"
           >
             Save Draft
           </button>
@@ -928,36 +1381,48 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
             type="button"
             onClick={() => handleSave("PUBLISHED")}
             disabled={loading}
-            className="px-6 py-2 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] text-xs font-bold uppercase tracking-widest rounded-sm transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] text-xs font-bold uppercase tracking-wider rounded-sm transition-colors shadow-xs cursor-pointer disabled:opacity-50"
           >
-            {formData.status === "PUBLISHED" ? "Update Live Service" : "Publish Service"}
+            <Save className="w-3.5 h-3.5 text-[#C9A975]" />
+            {formData.status === "PUBLISHED" ? "Save & Update Live" : "Publish Service"}
           </button>
         </div>
       </div>
 
-      {/* Image Selection Modal via Vantage Media Library */}
+      {/* Media Library Picker Modal */}
       <MediaPickerModal
         isOpen={!!imagePickerTarget}
         onClose={() => setImagePickerTarget(null)}
         onSelect={(media) => {
           if (imagePickerTarget) {
-            setIsDirty(true);
             const canonicalUrl = normalizePhotoUrl(media.url);
-            setFormData((prev) => ({
-              ...prev,
-              [imagePickerTarget]: canonicalUrl,
-              ...(imagePickerTarget === "thumbnailImage" && media.altText
-                ? { thumbnailAlt: media.altText }
-                : {}),
-              ...(imagePickerTarget === "heroImage" && !prev.ogImage ? { ogImage: canonicalUrl } : {}),
-            }));
+            if (typeof imagePickerTarget === "object" && imagePickerTarget.type === "featureImage") {
+              updateFeature(imagePickerTarget.index, "image", canonicalUrl);
+            } else if (imagePickerTarget === "thumbnailImage") {
+              setIsDirty(true);
+              setFormData((prev) => ({
+                ...prev,
+                thumbnailImage: canonicalUrl,
+                ...(media.altText ? { thumbnailAlt: media.altText } : {}),
+              }));
+            } else if (imagePickerTarget === "heroImage") {
+              setIsDirty(true);
+              setFormData((prev) => ({
+                ...prev,
+                heroImage: canonicalUrl,
+                ...(media.altText ? { heroImageAlt: media.altText } : {}),
+                ...(!prev.ogImage ? { ogImage: canonicalUrl } : {}),
+              }));
+            } else if (imagePickerTarget === "ogImage") {
+              updateField("ogImage", canonicalUrl);
+            }
           }
           setImagePickerTarget(null);
         }}
-        title={`Select ${imagePickerTarget === "heroImage" ? "Hero" : "Thumbnail"} Image from Media Library`}
+        title="Select Image from Media Library"
       />
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Service Confirmation Modal */}
       {deleteConfirmOpen && (
         <div className="fixed inset-0 z-50 bg-[#172B46]/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-[#FFFFFF] rounded-sm max-w-md w-full p-6 shadow-2xl border border-[#E5DFD5] space-y-4">
@@ -965,13 +1430,11 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
               <div className="p-2 bg-red-100 rounded-full">
                 <AlertCircle className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-sans font-bold text-[#172B46]">
-                Delete Service Permanently?
-              </h3>
+              <h3 className="text-lg font-sans font-bold text-[#172B46]">Delete Service Permanently?</h3>
             </div>
 
             <p className="text-xs text-[#172B46]/80 leading-relaxed font-light">
-              Are you sure you want to delete <strong>"{formData.title}"</strong>? This will remove its public page, card displays, and navigation entries.
+              Are you sure you want to delete <strong>&ldquo;{formData.title}&rdquo;</strong>? This will remove its public page and navigation entries.
             </p>
 
             <div className="pt-4 flex items-center justify-end gap-3 border-t border-[#E5DFD5]">
@@ -979,15 +1442,15 @@ export default function ServiceEditor({ initialData, isNew = false }: ServiceEdi
                 type="button"
                 onClick={() => setDeleteConfirmOpen(false)}
                 disabled={loading}
-                className="px-4 py-2 border border-[#E5DFD5] text-xs font-semibold text-[#172B46] hover:bg-[#F7F5F0] rounded-sm"
+                className="px-4 py-2 border border-[#E5DFD5] text-xs font-semibold text-[#172B46] hover:bg-[#F7F5F0] rounded-sm cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
-                onClick={handleDelete}
+                onClick={handleDeleteService}
                 disabled={loading}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-xs font-bold uppercase tracking-wider text-white rounded-sm shadow-xs"
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-xs font-bold uppercase tracking-wider text-white rounded-sm shadow-xs cursor-pointer"
               >
                 {loading ? "Deleting..." : "Confirm Delete"}
               </button>
