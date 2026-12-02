@@ -82,6 +82,18 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettingsData = {
   heroImagePosition: "object-center",
   heroCtaText: "Book a Consultation",
   heroCtaUrl: "/consultation",
+  aboutEyebrow: "ABOUT VANTAGE WEALTH",
+  aboutHeading: "A More Thoughtful Approach to Managing Your Wealth.",
+  aboutNarrative:
+    "At Vantage Wealth, we believe financial decisions should never be viewed in isolation. Investments, protection, taxation, borrowing and retirement planning are all connected, and each plays an important role in shaping your financial future.\n\nWe work with individuals and families to bring these decisions together through a considered, personalised approach. Our aim is to understand what matters to you, help you make informed choices and build a financial strategy that evolves with your life.",
+  aboutClosingStatement:
+    "Because wealth is not just about what you accumulate. It is also about what you protect, the choices you make and the future you create.",
+  aboutCtaText: "DISCOVER VANTAGE WEALTH",
+  aboutCtaUrl: "/about",
+  aboutImageUrl: "/images/about/vantage-headquarters.png",
+  aboutImageAlt: "Vantage Wealth Advisory Office",
+  aboutImagePosition: "object-center",
+  aboutPublished: true,
 };
 
 /**
@@ -384,6 +396,16 @@ export async function getBusinessSettings(): Promise<BusinessSettingsData> {
     heroImagePosition: settings.heroImagePosition || DEFAULT_BUSINESS_SETTINGS.heroImagePosition,
     heroCtaText: settings.heroCtaText || DEFAULT_BUSINESS_SETTINGS.heroCtaText,
     heroCtaUrl: settings.heroCtaUrl || DEFAULT_BUSINESS_SETTINGS.heroCtaUrl,
+    aboutEyebrow: settings.aboutEyebrow || DEFAULT_BUSINESS_SETTINGS.aboutEyebrow,
+    aboutHeading: settings.aboutHeading || DEFAULT_BUSINESS_SETTINGS.aboutHeading,
+    aboutNarrative: settings.aboutNarrative ?? DEFAULT_BUSINESS_SETTINGS.aboutNarrative,
+    aboutClosingStatement: settings.aboutClosingStatement ?? DEFAULT_BUSINESS_SETTINGS.aboutClosingStatement,
+    aboutCtaText: settings.aboutCtaText || DEFAULT_BUSINESS_SETTINGS.aboutCtaText,
+    aboutCtaUrl: settings.aboutCtaUrl || DEFAULT_BUSINESS_SETTINGS.aboutCtaUrl,
+    aboutImageUrl: settings.aboutImageUrl || DEFAULT_BUSINESS_SETTINGS.aboutImageUrl,
+    aboutImageAlt: settings.aboutImageAlt || DEFAULT_BUSINESS_SETTINGS.aboutImageAlt,
+    aboutImagePosition: settings.aboutImagePosition || DEFAULT_BUSINESS_SETTINGS.aboutImagePosition,
+    aboutPublished: settings.aboutPublished ?? true,
   };
 }
 
@@ -416,6 +438,22 @@ export async function updateBusinessSettings(
       heroImagePosition: formData.heroImagePosition || DEFAULT_BUSINESS_SETTINGS.heroImagePosition,
       heroCtaText: formData.heroCtaText || DEFAULT_BUSINESS_SETTINGS.heroCtaText,
       heroCtaUrl: formData.heroCtaUrl || DEFAULT_BUSINESS_SETTINGS.heroCtaUrl,
+      aboutEyebrow: formData.aboutEyebrow || DEFAULT_BUSINESS_SETTINGS.aboutEyebrow,
+      aboutHeading: formData.aboutHeading || DEFAULT_BUSINESS_SETTINGS.aboutHeading,
+      aboutNarrative:
+        formData.aboutNarrative !== undefined
+          ? formData.aboutNarrative
+          : DEFAULT_BUSINESS_SETTINGS.aboutNarrative,
+      aboutClosingStatement:
+        formData.aboutClosingStatement !== undefined
+          ? formData.aboutClosingStatement
+          : DEFAULT_BUSINESS_SETTINGS.aboutClosingStatement,
+      aboutCtaText: formData.aboutCtaText || DEFAULT_BUSINESS_SETTINGS.aboutCtaText,
+      aboutCtaUrl: formData.aboutCtaUrl || DEFAULT_BUSINESS_SETTINGS.aboutCtaUrl,
+      aboutImageUrl: formData.aboutImageUrl || DEFAULT_BUSINESS_SETTINGS.aboutImageUrl,
+      aboutImageAlt: formData.aboutImageAlt || DEFAULT_BUSINESS_SETTINGS.aboutImageAlt,
+      aboutImagePosition: formData.aboutImagePosition || DEFAULT_BUSINESS_SETTINGS.aboutImagePosition,
+      aboutPublished: formData.aboutPublished ?? true,
     },
     update: {
       companyName: formData.companyName,
@@ -427,12 +465,22 @@ export async function updateBusinessSettings(
       copyrightNotice: formData.copyrightNotice,
       heroHeading: formData.heroHeading,
       heroSubheading: formData.heroSubheading,
-      heroNarrative: formData.heroNarrative !== undefined ? formData.heroNarrative : "",
+      heroNarrative: formData.heroNarrative !== undefined ? formData.heroNarrative : undefined,
       heroImageUrl: formData.heroImageUrl,
       heroImageAlt: formData.heroImageAlt,
       heroImagePosition: formData.heroImagePosition,
       heroCtaText: formData.heroCtaText,
       heroCtaUrl: formData.heroCtaUrl,
+      aboutEyebrow: formData.aboutEyebrow,
+      aboutHeading: formData.aboutHeading,
+      aboutNarrative: formData.aboutNarrative,
+      aboutClosingStatement: formData.aboutClosingStatement,
+      aboutCtaText: formData.aboutCtaText,
+      aboutCtaUrl: formData.aboutCtaUrl,
+      aboutImageUrl: formData.aboutImageUrl,
+      aboutImageAlt: formData.aboutImageAlt,
+      aboutImagePosition: formData.aboutImagePosition,
+      aboutPublished: formData.aboutPublished,
     },
   });
 
@@ -454,5 +502,15 @@ export async function updateBusinessSettings(
     heroImagePosition: updated.heroImagePosition,
     heroCtaText: updated.heroCtaText,
     heroCtaUrl: updated.heroCtaUrl,
+    aboutEyebrow: updated.aboutEyebrow,
+    aboutHeading: updated.aboutHeading,
+    aboutNarrative: updated.aboutNarrative,
+    aboutClosingStatement: updated.aboutClosingStatement,
+    aboutCtaText: updated.aboutCtaText,
+    aboutCtaUrl: updated.aboutCtaUrl,
+    aboutImageUrl: updated.aboutImageUrl,
+    aboutImageAlt: updated.aboutImageAlt,
+    aboutImagePosition: updated.aboutImagePosition,
+    aboutPublished: updated.aboutPublished,
   };
 }

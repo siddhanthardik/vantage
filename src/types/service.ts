@@ -94,4 +94,15 @@ export interface BusinessSettingsData {
   heroImagePosition?: string;
   heroCtaText?: string;
   heroCtaUrl?: string;
+  // Homepage About Vantage Wealth CMS
+  aboutEyebrow?: string;
+  aboutHeading?: string;
+  aboutNarrative?: string;
+  aboutClosingStatement?: string;
+  aboutCtaText?: string;
+  aboutCtaUrl?: string;
+  aboutImageUrl?: string;
+  aboutImageAlt?: string;
+  aboutImagePosition?: string;
+  aboutPublished?: boolean;
 }

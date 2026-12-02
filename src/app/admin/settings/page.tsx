@@ -45,6 +45,18 @@ export default function AdminSettingsPage() {
     heroImagePosition: "object-center",
     heroCtaText: "Book a Consultation",
     heroCtaUrl: "/consultation",
+    aboutEyebrow: "ABOUT VANTAGE WEALTH",
+    aboutHeading: "A More Thoughtful Approach to Managing Your Wealth.",
+    aboutNarrative:
+      "At Vantage Wealth, we believe financial decisions should never be viewed in isolation. Investments, protection, taxation, borrowing and retirement planning are all connected, and each plays an important role in shaping your financial future.\n\nWe work with individuals and families to bring these decisions together through a considered, personalised approach. Our aim is to understand what matters to you, help you make informed choices and build a financial strategy that evolves with your life.",
+    aboutClosingStatement:
+      "Because wealth is not just about what you accumulate. It is also about what you protect, the choices you make and the future you create.",
+    aboutCtaText: "DISCOVER VANTAGE WEALTH",
+    aboutCtaUrl: "/about",
+    aboutImageUrl: "/images/about/vantage-headquarters.png",
+    aboutImageAlt: "Vantage Wealth Advisory Office",
+    aboutImagePosition: "object-center",
+    aboutPublished: true,
   });
 
   const [loading, setLoading] = useState(true);
@@ -65,10 +77,12 @@ export default function AdminSettingsPage() {
 
   // Media Library Modal state
   const [showMediaModal, setShowMediaModal] = useState(false);
+  const [mediaTarget, setMediaTarget] = useState<"hero" | "about">("hero");
   const [mediaItems, setMediaItems] = useState<any[]>([]);
   const [loadingMedia, setLoadingMedia] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const aboutFileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     async function loadSettings() {
@@ -96,6 +110,17 @@ export default function AdminSettingsPage() {
             heroImagePosition: data.settings.heroImagePosition || "object-center",
             heroCtaText: data.settings.heroCtaText || "Book a Consultation",
             heroCtaUrl: data.settings.heroCtaUrl || "/consultation",
+            aboutEyebrow: data.settings.aboutEyebrow || "ABOUT VANTAGE WEALTH",
+            aboutHeading:
+              data.settings.aboutHeading || "A More Thoughtful Approach to Managing Your Wealth.",
+            aboutNarrative: data.settings.aboutNarrative ?? "",
+            aboutClosingStatement: data.settings.aboutClosingStatement ?? "",
+            aboutCtaText: data.settings.aboutCtaText || "DISCOVER VANTAGE WEALTH",
+            aboutCtaUrl: data.settings.aboutCtaUrl || "/about",
+            aboutImageUrl: data.settings.aboutImageUrl || "/images/about/vantage-headquarters.png",
+            aboutImageAlt: data.settings.aboutImageAlt || "Vantage Wealth Advisory Office",
+            aboutImagePosition: data.settings.aboutImagePosition || "object-center",
+            aboutPublished: data.settings.aboutPublished ?? true,
           });
         }
       } catch (e: any) {
@@ -107,7 +132,8 @@ export default function AdminSettingsPage() {
     loadSettings();
   }, []);
 
-  const openMediaLibrary = async () => {
+  const openMediaLibrary = async (target: "hero" | "about" = "hero") => {
+    setMediaTarget(target);
     setShowMediaModal(true);
     setLoadingMedia(true);
     try {
@@ -123,7 +149,10 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    target: "hero" | "about" = mediaTarget
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -136,7 +165,12 @@ export default function AdminSettingsPage() {
     try {
       const uploadFormData = new FormData();
       uploadFormData.append("file", file);
-      uploadFormData.append("altText", formData.heroImageAlt || "Homepage Hero Photograph");
+      uploadFormData.append(
+        "altText",
+        target === "about"
+          ? formData.aboutImageAlt || "Vantage Wealth Advisory Office"
+          : formData.heroImageAlt || "Homepage Hero Photograph"
+      );
 
       const res = await fetch("/api/admin/media", {
         method: "POST",
@@ -147,11 +181,20 @@ export default function AdminSettingsPage() {
       const data = await res.json();
 
       if (data.media?.url) {
-        setFormData((prev) => ({
-          ...prev,
-          heroImageUrl: data.media.url,
-          heroImageAlt: data.media.altText || prev.heroImageAlt,
-        }));
+        setIsDirty(true);
+        if (target === "about") {
+          setFormData((prev) => ({
+            ...prev,
+            aboutImageUrl: data.media.url,
+            aboutImageAlt: data.media.altText || prev.aboutImageAlt,
+          }));
+        } else {
+          setFormData((prev) => ({
+            ...prev,
+            heroImageUrl: data.media.url,
+            heroImageAlt: data.media.altText || prev.heroImageAlt,
+          }));
+        }
         setShowMediaModal(false);
       }
     } catch (err: any) {
@@ -208,10 +251,10 @@ export default function AdminSettingsPage() {
             </span>
           </div>
           <h1 className="text-[24px] sm:text-[28px] lg:text-[30px] font-semibold text-[#172B46] tracking-tight leading-tight mt-0.5">
-            Business Settings &amp; Homepage Hero CMS
+            Business Settings &amp; Homepage CMS
           </h1>
           <p className="text-[13px] text-[#172B46]/70 mt-1">
-            Global corporate identity, contact parameters and Homepage Hero content stored in PostgreSQL.
+            Global corporate identity, contact parameters, Homepage Hero, and About Vantage Wealth content stored in PostgreSQL.
           </p>
         </div>
 
@@ -308,7 +351,7 @@ export default function AdminSettingsPage() {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={openMediaLibrary}
+                    onClick={() => openMediaLibrary("hero")}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF8F5] border border-[#B08D57]/60 hover:bg-[#B08D57] hover:text-[#FFFFFF] text-[11px] font-semibold text-[#172B46] rounded-xs transition-colors cursor-pointer"
                   >
                     <ImageIcon className="w-3.5 h-3.5 text-[#B08D57] group-hover:text-[#FFFFFF]" />
@@ -321,7 +364,7 @@ export default function AdminSettingsPage() {
                       ref={fileInputRef}
                       type="file"
                       accept="image/*"
-                      onChange={handleImageUpload}
+                      onChange={(e) => handleImageUpload(e, "hero")}
                       className="hidden"
                       disabled={uploadingImage}
                     />
@@ -471,6 +514,257 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
+        {/* 1B. HOMEPAGE ABOUT VANTAGE WEALTH CMS SECTION */}
+        <div className="bg-[#FFFFFF] p-6 sm:p-7 rounded-sm border border-[#E5DFD5] shadow-2xs space-y-6">
+          <div className="border-b border-[#E5DFD5] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 className="text-sm font-sans font-bold text-[#172B46] flex items-center gap-2">
+              <Compass className="w-4 h-4 text-[#B08D57]" />
+              <span>Homepage About Vantage Wealth Section (CMS)</span>
+            </h2>
+            <div className="flex items-center gap-3">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#172B46] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={formData.aboutPublished ?? true}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, aboutPublished: e.target.checked });
+                  }}
+                  className="w-4 h-4 accent-[#172B46] rounded-xs cursor-pointer"
+                />
+                <span>
+                  {formData.aboutPublished ?? true ? (
+                    <span className="text-emerald-700">Published (Visible on Homepage)</span>
+                  ) : (
+                    <span className="text-amber-700">Draft (Hidden from Homepage)</span>
+                  )}
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <div className="sm:col-span-4">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#172B46] mb-1">
+                  Eyebrow Label
+                </label>
+                <input
+                  type="text"
+                  value={formData.aboutEyebrow || ""}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, aboutEyebrow: e.target.value });
+                  }}
+                  placeholder="ABOUT VANTAGE WEALTH"
+                  className="w-full px-3.5 py-2.5 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs font-semibold text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                />
+              </div>
+
+              <div className="sm:col-span-8">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#172B46] mb-1">
+                  Section Heading *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.aboutHeading || ""}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, aboutHeading: e.target.value });
+                  }}
+                  placeholder="A More Thoughtful Approach to Managing Your Wealth."
+                  className="w-full px-3.5 py-2.5 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs font-medium text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#172B46] mb-1">
+                Main Narrative Paragraphs (Separate multiple paragraphs with blank lines)
+              </label>
+              <textarea
+                rows={5}
+                value={formData.aboutNarrative || ""}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setFormData({ ...formData, aboutNarrative: e.target.value });
+                }}
+                placeholder="At Vantage Wealth, we believe financial decisions should never be viewed in isolation..."
+                className="w-full px-3.5 py-2.5 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm font-sans"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#172B46] mb-1">
+                Closing Statement
+              </label>
+              <textarea
+                rows={2}
+                value={formData.aboutClosingStatement || ""}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setFormData({ ...formData, aboutClosingStatement: e.target.value });
+                }}
+                placeholder="Because wealth is not just about what you accumulate..."
+                className="w-full px-3.5 py-2.5 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm font-sans"
+              />
+            </div>
+
+            {/* About Section Image Controls & Live Preview */}
+            <div className="border-t border-[#E5DFD5] pt-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#172B46]">
+                  Section Photograph &amp; Focal Point
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openMediaLibrary("about")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF8F5] border border-[#B08D57]/60 hover:bg-[#B08D57] hover:text-[#FFFFFF] text-[11px] font-semibold text-[#172B46] rounded-xs transition-colors cursor-pointer"
+                  >
+                    <ImageIcon className="w-3.5 h-3.5 text-[#B08D57]" />
+                    <span>Choose from Media Library</span>
+                  </button>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#172B46] hover:bg-[#B08D57] text-[11px] font-semibold text-[#FFFFFF] rounded-xs transition-colors cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#C9A975]" />
+                    <span>{uploadingImage ? "Uploading..." : "Upload New Photo"}</span>
+                    <input
+                      ref={aboutFileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleImageUpload(e, "about")}
+                      className="hidden"
+                      disabled={uploadingImage}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+                <div className="sm:col-span-7 space-y-3.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
+                      Image Path or URL *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.aboutImageUrl || ""}
+                      onChange={(e) => {
+                        setIsDirty(true);
+                        setFormData({ ...formData, aboutImageUrl: e.target.value });
+                      }}
+                      placeholder="/images/about/vantage-headquarters.png"
+                      className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs font-mono text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
+                        Focal Point Position
+                      </label>
+                      <select
+                        value={formData.aboutImagePosition || "object-center"}
+                        onChange={(e) => {
+                          setIsDirty(true);
+                          setFormData({ ...formData, aboutImagePosition: e.target.value });
+                        }}
+                        className="w-full px-3 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                      >
+                        {POSITION_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
+                        Image Alt Description
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.aboutImageAlt || ""}
+                        onChange={(e) => {
+                          setIsDirty(true);
+                          setFormData({ ...formData, aboutImageAlt: e.target.value });
+                        }}
+                        placeholder="Vantage Wealth Advisory Office"
+                        className="w-full px-3 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live About Image Preview */}
+                <div className="sm:col-span-5 space-y-1.5">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70">
+                    Live About Image Preview ({formData.aboutImagePosition || "object-center"})
+                  </span>
+                  <div className="relative w-full h-44 rounded-sm overflow-hidden border-2 border-[#E5DFD5] bg-[#F7F5F0] shadow-inner">
+                    {formData.aboutImageUrl ? (
+                      <Image
+                        src={formData.aboutImageUrl}
+                        alt={formData.aboutImageAlt || "About Preview"}
+                        fill
+                        sizes="320px"
+                        className={`object-cover ${formData.aboutImagePosition || "object-center"}`}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-xs text-[#172B46]/40">
+                        No image specified
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* About CTA Button Configuration */}
+            <div className="border-t border-[#E5DFD5] pt-5">
+              <span className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-3">
+                About Section Call-To-Action (CTA) Button
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
+                    Button Label
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.aboutCtaText || ""}
+                    onChange={(e) => {
+                      setIsDirty(true);
+                      setFormData({ ...formData, aboutCtaText: e.target.value });
+                    }}
+                    placeholder="DISCOVER VANTAGE WEALTH"
+                    className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
+                    Button Target URL
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.aboutCtaUrl || ""}
+                    onChange={(e) => {
+                      setIsDirty(true);
+                      setFormData({ ...formData, aboutCtaUrl: e.target.value });
+                    }}
+                    placeholder="/about"
+                    className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs font-mono text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* 2. CORPORATE IDENTITY */}
         <div className="bg-[#FFFFFF] p-6 sm:p-7 rounded-sm border border-[#E5DFD5] shadow-2xs space-y-4">
           <h2 className="text-sm font-sans font-bold text-[#172B46] border-b border-[#E5DFD5] pb-2 flex items-center gap-2">
@@ -594,7 +888,7 @@ export default function AdminSettingsPage() {
             <div className="flex items-center justify-between pb-3 border-b border-[#E5DFD5]">
               <div>
                 <h3 className="text-base font-semibold text-[#172B46]">
-                  Select Homepage Hero Photograph from Media Library
+                  Select {mediaTarget === "about" ? "Homepage About Section" : "Homepage Hero"} Photograph from Media Library
                 </h3>
                 <p className="text-[11px] text-[#172B46]/60">
                   Select a curated asset or upload a new high-resolution photo.
@@ -620,11 +914,20 @@ export default function AdminSettingsPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setFormData((prev) => ({
-                        ...prev,
-                        heroImageUrl: "/images/home/hero-advisory.png",
-                        heroImageAlt: "Vantage Wealth Senior Advisory Counsel",
-                      }));
+                      setIsDirty(true);
+                      if (mediaTarget === "about") {
+                        setFormData((prev) => ({
+                          ...prev,
+                          aboutImageUrl: "/images/home/hero-advisory.png",
+                          aboutImageAlt: "Vantage Wealth Senior Advisory Counsel",
+                        }));
+                      } else {
+                        setFormData((prev) => ({
+                          ...prev,
+                          heroImageUrl: "/images/home/hero-advisory.png",
+                          heroImageAlt: "Vantage Wealth Senior Advisory Counsel",
+                        }));
+                      }
                       setShowMediaModal(false);
                     }}
                     className="group flex flex-col items-center p-2 rounded-sm border border-[#E5DFD5] hover:border-[#B08D57] transition-all text-left cursor-pointer"
@@ -649,11 +952,20 @@ export default function AdminSettingsPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setFormData((prev) => ({
-                        ...prev,
-                        heroImageUrl: "/images/about/vantage-headquarters.png",
-                        heroImageAlt: "Vantage Wealth Architectural Office",
-                      }));
+                      setIsDirty(true);
+                      if (mediaTarget === "about") {
+                        setFormData((prev) => ({
+                          ...prev,
+                          aboutImageUrl: "/images/about/vantage-headquarters.png",
+                          aboutImageAlt: "Vantage Wealth Architectural Office",
+                        }));
+                      } else {
+                        setFormData((prev) => ({
+                          ...prev,
+                          heroImageUrl: "/images/about/vantage-headquarters.png",
+                          heroImageAlt: "Vantage Wealth Architectural Office",
+                        }));
+                      }
                       setShowMediaModal(false);
                     }}
                     className="group flex flex-col items-center p-2 rounded-sm border border-[#E5DFD5] hover:border-[#B08D57] transition-all text-left cursor-pointer"
@@ -681,11 +993,20 @@ export default function AdminSettingsPage() {
                       key={item.id}
                       type="button"
                       onClick={() => {
-                        setFormData((prev) => ({
-                          ...prev,
-                          heroImageUrl: item.url,
-                          heroImageAlt: item.altText || item.originalName,
-                        }));
+                        setIsDirty(true);
+                        if (mediaTarget === "about") {
+                          setFormData((prev) => ({
+                            ...prev,
+                            aboutImageUrl: item.url,
+                            aboutImageAlt: item.altText || item.originalName,
+                          }));
+                        } else {
+                          setFormData((prev) => ({
+                            ...prev,
+                            heroImageUrl: item.url,
+                            heroImageAlt: item.altText || item.originalName,
+                          }));
+                        }
                         setShowMediaModal(false);
                       }}
                       className="group flex flex-col items-center p-2 rounded-sm border border-[#E5DFD5] hover:border-[#B08D57] transition-all text-left cursor-pointer"
@@ -718,7 +1039,7 @@ export default function AdminSettingsPage() {
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={handleImageUpload}
+                  onChange={(e) => handleImageUpload(e, mediaTarget)}
                   className="hidden"
                 />
               </label>

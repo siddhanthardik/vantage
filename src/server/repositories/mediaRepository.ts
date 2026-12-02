@@ -170,7 +170,12 @@ export async function deleteMediaItem(id: string): Promise<boolean> {
         where: { photoUrl: { contains: existing.filename } },
       }),
       prisma.businessSettings.findFirst({
-        where: { heroImageUrl: { contains: existing.filename } },
+        where: {
+          OR: [
+            { heroImageUrl: { contains: existing.filename } },
+            { aboutImageUrl: { contains: existing.filename } },
+          ],
+        },
       }),
     ]);
 
@@ -181,7 +186,7 @@ export async function deleteMediaItem(id: string): Promise<boolean> {
         ? `Article "${articleRef.title}"`
         : teamRef
         ? `Team Member "${teamRef.name}"`
-        : "Homepage Hero Settings";
+        : "Homepage Settings (Hero / About)";
       throw new Error(
         `Cannot delete media asset "${existing.originalName}": It is actively referenced by ${location}. Please replace or remove the image in the editor before deleting it.`
       );

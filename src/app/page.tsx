@@ -187,6 +187,36 @@ export default async function HomePage() {
 
   const narrativeParagraphs = heroNarrative.split("\n\n").map((p) => p.trim()).filter(Boolean);
 
+  const aboutPublished = settings.aboutPublished ?? true;
+  const aboutEyebrow = settings.aboutEyebrow || DEFAULT_BUSINESS_SETTINGS.aboutEyebrow || "ABOUT VANTAGE WEALTH";
+  const aboutHeading =
+    settings.aboutHeading ||
+    DEFAULT_BUSINESS_SETTINGS.aboutHeading ||
+    "A More Thoughtful Approach to Managing Your Wealth.";
+  const aboutNarrative =
+    settings.aboutNarrative ?? DEFAULT_BUSINESS_SETTINGS.aboutNarrative ?? "";
+  const aboutParagraphs = aboutNarrative
+    .split("\n\n")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const aboutClosingStatement =
+    settings.aboutClosingStatement ??
+    DEFAULT_BUSINESS_SETTINGS.aboutClosingStatement ??
+    "";
+  const aboutCtaText =
+    settings.aboutCtaText || DEFAULT_BUSINESS_SETTINGS.aboutCtaText || "DISCOVER VANTAGE WEALTH";
+  const aboutCtaUrl = settings.aboutCtaUrl || DEFAULT_BUSINESS_SETTINGS.aboutCtaUrl || "/about";
+  const aboutImageUrl =
+    settings.aboutImageUrl ||
+    DEFAULT_BUSINESS_SETTINGS.aboutImageUrl ||
+    "/images/about/vantage-headquarters.png";
+  const aboutImageAlt =
+    settings.aboutImageAlt ||
+    DEFAULT_BUSINESS_SETTINGS.aboutImageAlt ||
+    "Vantage Wealth Advisory Office";
+  const aboutImagePosition =
+    settings.aboutImagePosition || DEFAULT_BUSINESS_SETTINGS.aboutImagePosition || "object-center";
+
   return (
     <div className="relative bg-[#F7F5F0] overflow-x-hidden font-sans">
       {/* 1. HERO SECTION (Full-Width Photographic Integration with Soft Ivory Gradient) */}
@@ -363,7 +393,75 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. OUR FINANCIAL SOLUTIONS (6 Connected Solutions Grid) */}
+      {/* 3. ABOUT VANTAGE WEALTH (CMS Managed) */}
+      {aboutPublished && (
+        <section
+          aria-labelledby="about-vantage-heading"
+          className="py-16 sm:py-20 bg-[#FAF8F5] border-b border-[#E5DFD5]"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+              {/* Left Column: Narrative & CTA (stacks first on mobile) */}
+              <div className="lg:col-span-7 space-y-5">
+                <SectionKicker linePosition="left" textColor="#B08D57">
+                  {aboutEyebrow}
+                </SectionKicker>
+
+                <h2
+                  id="about-vantage-heading"
+                  className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.2]"
+                >
+                  {aboutHeading}
+                </h2>
+
+                {aboutParagraphs.length > 0 && (
+                  <div className="space-y-4">
+                    {aboutParagraphs.map((para, idx) => (
+                      <p
+                        key={idx}
+                        className="text-[15px] sm:text-[16px] text-[#172B46]/80 font-normal leading-relaxed"
+                      >
+                        {para}
+                      </p>
+                    ))}
+                  </div>
+                )}
+
+                {aboutClosingStatement && (
+                  <p className="border-l-2 border-[#B08D57] pl-4 py-0.5 text-[15px] sm:text-[16px] font-medium text-[#172B46] leading-relaxed">
+                    {aboutClosingStatement}
+                  </p>
+                )}
+
+                <div className="pt-2">
+                  <Link
+                    href={aboutCtaUrl}
+                    className="inline-flex items-center gap-2 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] px-7 py-3.5 rounded-sm text-xs font-bold uppercase tracking-wider transition-all duration-300 shadow-sm group"
+                  >
+                    <span>{aboutCtaText}</span>
+                    <ArrowRight className="w-4 h-4 text-[#C9A975] group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Right Column: Vantage Wealth Advisory Visual */}
+              <div className="lg:col-span-5">
+                <div className="relative w-full h-[300px] sm:h-[380px] lg:h-[420px] rounded-sm overflow-hidden border border-[#E5DFD5] bg-[#FFFFFF] shadow-sm">
+                  <Image
+                    src={aboutImageUrl}
+                    alt={aboutImageAlt}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className={`object-cover ${aboutImagePosition}`}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4. OUR FINANCIAL SOLUTIONS (6 Connected Solutions Grid) */}
       <section className="py-16 sm:py-20 bg-[#F7F5F0] border-b border-[#E5DFD5]" id="solutions">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto space-y-3 mb-14">
