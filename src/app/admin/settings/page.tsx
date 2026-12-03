@@ -58,6 +58,23 @@ export default function AdminSettingsPage() {
     aboutImageAlt: "Vantage Wealth Advisory Office",
     aboutImagePosition: "object-center",
     aboutPublished: true,
+    aboutPillars: [
+      { title: "Who We Are", description: "" },
+      { title: "Who We Serve", description: "" },
+      { title: "Why Choose Vantage Wealth", description: "" },
+      { title: "Our Approach", description: "" },
+    ],
+    leadershipEyebrow: "OUR LEADERSHIP TEAM",
+    leadershipHeading: "Experienced Professionals Guiding Your Wealth.",
+    leadershipSubheading: "",
+    philosophyEyebrow: "OUR PHILOSOPHY",
+    philosophyHeading: "Protect. Perform. Preserve.",
+    philosophySubheading: "",
+    philosophyPillars: [],
+    howWeWorkEyebrow: "HOW WE WORK",
+    howWeWorkHeading: "A Considered Process Around Your Goals.",
+    howWeWorkSubheading: "",
+    howWeWorkSteps: [],
     whatsappEnabled: false,
     whatsappUrl: "",
     whatsappMessage: "",
@@ -126,6 +143,29 @@ export default function AdminSettingsPage() {
             aboutImageAlt: data.settings.aboutImageAlt || "Vantage Wealth Advisory Office",
             aboutImagePosition: data.settings.aboutImagePosition || "object-center",
             aboutPublished: data.settings.aboutPublished ?? true,
+            aboutPillars: Array.isArray(data.settings.aboutPillars)
+              ? data.settings.aboutPillars
+              : [],
+            leadershipEyebrow: data.settings.leadershipEyebrow || "OUR LEADERSHIP TEAM",
+            leadershipHeading:
+              data.settings.leadershipHeading ||
+              "Experienced Professionals Guiding Your Wealth.",
+            leadershipSubheading: data.settings.leadershipSubheading || "",
+            philosophyEyebrow: data.settings.philosophyEyebrow || "OUR PHILOSOPHY",
+            philosophyHeading:
+              data.settings.philosophyHeading || "Protect. Perform. Preserve.",
+            philosophySubheading: data.settings.philosophySubheading || "",
+            philosophyPillars: Array.isArray(data.settings.philosophyPillars)
+              ? data.settings.philosophyPillars
+              : [],
+            howWeWorkEyebrow: data.settings.howWeWorkEyebrow || "HOW WE WORK",
+            howWeWorkHeading:
+              data.settings.howWeWorkHeading ||
+              "A Considered Process Around Your Goals.",
+            howWeWorkSubheading: data.settings.howWeWorkSubheading || "",
+            howWeWorkSteps: Array.isArray(data.settings.howWeWorkSteps)
+              ? data.settings.howWeWorkSteps
+              : [],
             whatsappEnabled: data.settings.whatsappEnabled ?? false,
             whatsappUrl: data.settings.whatsappUrl || "",
             whatsappMessage: data.settings.whatsappMessage || "",
@@ -789,6 +829,266 @@ export default function AdminSettingsPage() {
                   />
                 </div>
               </div>
+            </div>
+            {/* About 4 Core Pillars (Who We Are / Who We Serve / Why Choose / Our Approach) */}
+            {(formData.aboutPillars || []).length > 0 && (
+              <div className="border-t border-[#E5DFD5] pt-5 space-y-3">
+                <span className="block text-xs font-bold uppercase tracking-wider text-[#172B46]">
+                  About Highlights (Who We Are, Who We Serve, Why Choose, Our Approach)
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {(formData.aboutPillars || []).map((pillar, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3.5 bg-[#FAF8F5] border border-[#E5DFD5] rounded-sm space-y-2"
+                    >
+                      <input
+                        type="text"
+                        value={pillar.title}
+                        onChange={(e) => {
+                          setIsDirty(true);
+                          const next = [...(formData.aboutPillars || [])];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          setFormData({ ...formData, aboutPillars: next });
+                        }}
+                        className="w-full px-3 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-semibold text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+                      />
+                      <textarea
+                        rows={2}
+                        value={pillar.description}
+                        onChange={(e) => {
+                          setIsDirty(true);
+                          const next = [...(formData.aboutPillars || [])];
+                          next[idx] = { ...next[idx], description: e.target.value };
+                          setFormData({ ...formData, aboutPillars: next });
+                        }}
+                        className="w-full px-3 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* 1.6 HOMEPAGE LEADERSHIP, PHILOSOPHY & HOW WE WORK CMS */}
+        <div className="bg-[#FFFFFF] p-6 sm:p-7 rounded-sm border border-[#E5DFD5] shadow-2xs space-y-6">
+          <h2 className="text-sm font-sans font-bold text-[#172B46] border-b border-[#E5DFD5] pb-2 flex items-center gap-2">
+            <Compass className="w-4 h-4 text-[#B08D57]" />
+            <span>Homepage Leadership, 3P Philosophy &amp; How We Work</span>
+          </h2>
+
+          {/* Leadership Section Header */}
+          <div className="space-y-3">
+            <span className="block text-xs font-bold uppercase tracking-wider text-[#172B46]">
+              Section 3: Leadership Team Header (Profiles managed under Admin &rarr; Team)
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
+                  Eyebrow
+                </label>
+                <input
+                  type="text"
+                  value={formData.leadershipEyebrow || ""}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, leadershipEyebrow: e.target.value });
+                  }}
+                  className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
+                  Heading
+                </label>
+                <input
+                  type="text"
+                  value={formData.leadershipHeading || ""}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({ ...formData, leadershipHeading: e.target.value });
+                  }}
+                  className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
+                Subheading
+              </label>
+              <input
+                type="text"
+                value={formData.leadershipSubheading || ""}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setFormData({ ...formData, leadershipSubheading: e.target.value });
+                }}
+                className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+              />
+            </div>
+          </div>
+
+          {/* Philosophy Section */}
+          <div className="border-t border-[#E5DFD5] pt-5 space-y-3">
+            <span className="block text-xs font-bold uppercase tracking-wider text-[#172B46]">
+              Section 4: Our Philosophy (3P Pillars)
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input
+                type="text"
+                value={formData.philosophyEyebrow || ""}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setFormData({ ...formData, philosophyEyebrow: e.target.value });
+                }}
+                placeholder="OUR PHILOSOPHY"
+                className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+              />
+              <input
+                type="text"
+                value={formData.philosophyHeading || ""}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setFormData({ ...formData, philosophyHeading: e.target.value });
+                }}
+                placeholder="Protect. Perform. Preserve."
+                className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+              />
+            </div>
+            <input
+              type="text"
+              value={formData.philosophySubheading || ""}
+              onChange={(e) => {
+                setIsDirty(true);
+                setFormData({ ...formData, philosophySubheading: e.target.value });
+              }}
+              className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+            />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {(formData.philosophyPillars || []).map((pillar, idx) => (
+                <div
+                  key={idx}
+                  className="p-3.5 bg-[#FAF8F5] border border-[#E5DFD5] rounded-sm space-y-2"
+                >
+                  <input
+                    type="text"
+                    value={pillar.title}
+                    onChange={(e) => {
+                      setIsDirty(true);
+                      const next = [...(formData.philosophyPillars || [])];
+                      next[idx] = { ...next[idx], title: e.target.value };
+                      setFormData({ ...formData, philosophyPillars: next });
+                    }}
+                    className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-bold text-[#172B46] rounded-sm"
+                  />
+                  <input
+                    type="text"
+                    value={pillar.subtitle}
+                    onChange={(e) => {
+                      setIsDirty(true);
+                      const next = [...(formData.philosophyPillars || [])];
+                      next[idx] = { ...next[idx], subtitle: e.target.value };
+                      setFormData({ ...formData, philosophyPillars: next });
+                    }}
+                    className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-medium text-[#B08D57] rounded-sm"
+                  />
+                  <textarea
+                    rows={3}
+                    value={pillar.description}
+                    onChange={(e) => {
+                      setIsDirty(true);
+                      const next = [...(formData.philosophyPillars || [])];
+                      next[idx] = { ...next[idx], description: e.target.value };
+                      setFormData({ ...formData, philosophyPillars: next });
+                    }}
+                    className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* How We Work Section */}
+          <div className="border-t border-[#E5DFD5] pt-5 space-y-3">
+            <span className="block text-xs font-bold uppercase tracking-wider text-[#172B46]">
+              Section 6: How We Work (4-Stage Client Journey)
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input
+                type="text"
+                value={formData.howWeWorkEyebrow || ""}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setFormData({ ...formData, howWeWorkEyebrow: e.target.value });
+                }}
+                placeholder="HOW WE WORK"
+                className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+              />
+              <input
+                type="text"
+                value={formData.howWeWorkHeading || ""}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setFormData({ ...formData, howWeWorkHeading: e.target.value });
+                }}
+                placeholder="A Considered Process Around Your Goals."
+                className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+              />
+            </div>
+            <input
+              type="text"
+              value={formData.howWeWorkSubheading || ""}
+              onChange={(e) => {
+                setIsDirty(true);
+                setFormData({ ...formData, howWeWorkSubheading: e.target.value });
+              }}
+              className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {(formData.howWeWorkSteps || []).map((st, idx) => (
+                <div
+                  key={idx}
+                  className="p-3.5 bg-[#FAF8F5] border border-[#E5DFD5] rounded-sm space-y-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={st.step}
+                      onChange={(e) => {
+                        setIsDirty(true);
+                        const next = [...(formData.howWeWorkSteps || [])];
+                        next[idx] = { ...next[idx], step: e.target.value };
+                        setFormData({ ...formData, howWeWorkSteps: next });
+                      }}
+                      className="w-12 px-2 py-1 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-bold text-[#B08D57] rounded-sm text-center"
+                    />
+                    <input
+                      type="text"
+                      value={st.title}
+                      onChange={(e) => {
+                        setIsDirty(true);
+                        const next = [...(formData.howWeWorkSteps || [])];
+                        next[idx] = { ...next[idx], title: e.target.value };
+                        setFormData({ ...formData, howWeWorkSteps: next });
+                      }}
+                      className="flex-1 px-2 py-1 bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-bold text-[#172B46] rounded-sm"
+                    />
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={st.description}
+                    onChange={(e) => {
+                      setIsDirty(true);
+                      const next = [...(formData.howWeWorkSteps || [])];
+                      next[idx] = { ...next[idx], description: e.target.value };
+                      setFormData({ ...formData, howWeWorkSteps: next });
+                    }}
+                    className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm"
+                  />
+                </div>
+              ))}
             </div>
           </div>
         </div>

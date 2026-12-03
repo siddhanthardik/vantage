@@ -295,12 +295,26 @@ model BusinessSettings {
   aboutHeading          String   @default("A More Thoughtful Approach to Managing Your Wealth.")
   aboutNarrative        String   @default("At Vantage Wealth, we believe financial decisions should never be viewed in isolation. Investments, protection, taxation, borrowing and retirement planning are all connected, and each plays an important role in shaping your financial future.\n\nWe work with individuals and families to bring these decisions together through a considered, personalised approach. Our aim is to understand what matters to you, help you make informed choices and build a financial strategy that evolves with your life.") @db.Text
   aboutClosingStatement String   @default("Because wealth is not just about what you accumulate. It is also about what you protect, the choices you make and the future you create.") @db.Text
+  aboutPillars          Json?
   aboutCtaText          String   @default("DISCOVER VANTAGE WEALTH")
   aboutCtaUrl           String   @default("/about")
   aboutImageUrl         String   @default("/images/about/vantage-headquarters.png")
   aboutImageAlt         String   @default("Vantage Wealth Advisory Office")
   aboutImagePosition    String   @default("object-center")
   aboutPublished        Boolean  @default(true)
+
+  // Homepage Leadership, Philosophy & How We Work CMS Configuration
+  leadershipEyebrow     String   @default("OUR LEADERSHIP TEAM")
+  leadershipHeading     String   @default("Experienced Professionals Guiding Your Wealth.")
+  leadershipSubheading  String   @default("Our advisory practice brings together seasoned professionals focused on disciplined planning and long-term relationships.") @db.Text
+  philosophyEyebrow     String   @default("OUR PHILOSOPHY")
+  philosophyHeading     String   @default("Protect. Perform. Preserve.")
+  philosophySubheading  String   @default("Financial well-being is about more than building wealth. It is about safeguarding what matters, making informed decisions and keeping your plan aligned with your goals.") @db.Text
+  philosophyPillars     Json?
+  howWeWorkEyebrow      String   @default("HOW WE WORK")
+  howWeWorkHeading      String   @default("A Considered Process Around Your Goals.")
+  howWeWorkSubheading   String   @default("Four structured stages that bring clarity, coordination and continuity to your financial decisions.") @db.Text
+  howWeWorkSteps        Json?
 
   // WhatsApp Floating Contact Widget Configuration
   whatsappEnabled       Boolean  @default(false)

@@ -110,6 +110,25 @@ export interface ServiceFormData {
   displayOrder: number;
 }
 
+export interface AboutPillarItem {
+  title: string;
+  description: string;
+}
+
+export interface PhilosophyPillarItem {
+  key: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  scope?: string;
+}
+
+export interface HowWeWorkStepItem {
+  step: string;
+  title: string;
+  description: string;
+}
+
 export interface BusinessSettingsData {
   companyName: string;
   tagline: string;
@@ -132,12 +151,25 @@ export interface BusinessSettingsData {
   aboutHeading?: string;
   aboutNarrative?: string;
   aboutClosingStatement?: string;
+  aboutPillars?: AboutPillarItem[];
   aboutCtaText?: string;
   aboutCtaUrl?: string;
   aboutImageUrl?: string;
   aboutImageAlt?: string;
   aboutImagePosition?: string;
   aboutPublished?: boolean;
+  // Homepage Leadership, Philosophy & How We Work CMS
+  leadershipEyebrow?: string;
+  leadershipHeading?: string;
+  leadershipSubheading?: string;
+  philosophyEyebrow?: string;
+  philosophyHeading?: string;
+  philosophySubheading?: string;
+  philosophyPillars?: PhilosophyPillarItem[];
+  howWeWorkEyebrow?: string;
+  howWeWorkHeading?: string;
+  howWeWorkSubheading?: string;
+  howWeWorkSteps?: HowWeWorkStepItem[];
   // WhatsApp Floating Contact Widget
   whatsappEnabled?: boolean;
   whatsappUrl?: string;

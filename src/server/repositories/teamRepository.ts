@@ -93,6 +93,7 @@ export async function revalidateTeamCache(): Promise<void> {
     revalidatePath("/about");
     revalidatePath("/admin/team", "page");
     revalidatePath("/admin/team");
+    revalidatePath("/", "page");
     revalidatePath("/", "layout");
   } catch (e) {
     console.warn("revalidateTeamCache notice:", e);

@@ -94,6 +94,88 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettingsData = {
   aboutImageAlt: "Vantage Wealth Advisory Office",
   aboutImagePosition: "object-center",
   aboutPublished: true,
+  aboutPillars: [
+    {
+      title: "Who We Are",
+      description:
+        "An Indian wealth advisory practice focused on bringing investment, protection, financing, tax and retirement decisions into one coherent view.",
+    },
+    {
+      title: "Who We Serve",
+      description:
+        "Individuals, salaried professionals, business owners and families seeking structured, long-term financial guidance.",
+    },
+    {
+      title: "Why Choose Vantage Wealth",
+      description:
+        "Objective recommendations shaped around your priorities and liquidity needs rather than isolated product sales.",
+    },
+    {
+      title: "Our Approach",
+      description:
+        "Every decision is evaluated in context—balancing protection, capital growth, tax efficiency and ongoing review.",
+    },
+  ],
+  leadershipEyebrow: "OUR LEADERSHIP TEAM",
+  leadershipHeading: "Experienced Professionals Guiding Your Wealth.",
+  leadershipSubheading:
+    "Our advisory practice brings together seasoned professionals focused on disciplined planning and long-term relationships.",
+  philosophyEyebrow: "OUR PHILOSOPHY",
+  philosophyHeading: "Protect. Perform. Preserve.",
+  philosophySubheading:
+    "Financial well-being is about more than building wealth. It is about safeguarding what matters, making informed decisions and keeping your plan aligned with your goals.",
+  philosophyPillars: [
+    {
+      key: "PROTECT",
+      title: "PROTECT",
+      subtitle: "Safeguard what matters.",
+      description:
+        "Assess life, health and liability risks so your family's financial responsibilities and assets remain well supported.",
+      scope: "Life • Health • Liabilities • Assets",
+    },
+    {
+      key: "PERFORM",
+      title: "PERFORM",
+      subtitle: "Make informed financial decisions.",
+      description:
+        "Evaluate suitable investment avenues, financing structures and tax considerations aligned with your objectives and time horizon.",
+      scope: "Investments • Financing • Tax Planning",
+    },
+    {
+      key: "PRESERVE",
+      title: "PRESERVE",
+      subtitle: "Align wealth with long-term goals.",
+      description:
+        "Plan for retirement readiness, dependable cash flow and regular portfolio reviews as life circumstances evolve.",
+      scope: "Retirement • Continuity • Portfolio Reviews",
+    },
+  ],
+  howWeWorkEyebrow: "HOW WE WORK",
+  howWeWorkHeading: "A Considered Process Around Your Goals.",
+  howWeWorkSubheading:
+    "Four structured stages that bring clarity, coordination and continuity to your financial decisions.",
+  howWeWorkSteps: [
+    {
+      step: "01",
+      title: "UNDERSTAND",
+      description: "Understand the client's circumstances, priorities and objectives.",
+    },
+    {
+      step: "02",
+      title: "EVALUATE",
+      description: "Review existing arrangements and relevant considerations.",
+    },
+    {
+      step: "03",
+      title: "CONNECT",
+      description: "Coordinate appropriate solutions and professional expertise.",
+    },
+    {
+      step: "04",
+      title: "REVIEW",
+      description: "Revisit arrangements as circumstances and needs evolve.",
+    },
+  ],
   whatsappEnabled: false,
   whatsappUrl: "",
   whatsappMessage: "",
@@ -498,6 +580,33 @@ export async function getBusinessSettings(): Promise<BusinessSettingsData> {
     aboutImageAlt: settings.aboutImageAlt || DEFAULT_BUSINESS_SETTINGS.aboutImageAlt,
     aboutImagePosition: settings.aboutImagePosition || DEFAULT_BUSINESS_SETTINGS.aboutImagePosition,
     aboutPublished: settings.aboutPublished ?? true,
+    aboutPillars: Array.isArray(settings.aboutPillars)
+      ? (settings.aboutPillars as any)
+      : DEFAULT_BUSINESS_SETTINGS.aboutPillars,
+    leadershipEyebrow:
+      settings.leadershipEyebrow || DEFAULT_BUSINESS_SETTINGS.leadershipEyebrow,
+    leadershipHeading:
+      settings.leadershipHeading || DEFAULT_BUSINESS_SETTINGS.leadershipHeading,
+    leadershipSubheading:
+      settings.leadershipSubheading ?? DEFAULT_BUSINESS_SETTINGS.leadershipSubheading,
+    philosophyEyebrow:
+      settings.philosophyEyebrow || DEFAULT_BUSINESS_SETTINGS.philosophyEyebrow,
+    philosophyHeading:
+      settings.philosophyHeading || DEFAULT_BUSINESS_SETTINGS.philosophyHeading,
+    philosophySubheading:
+      settings.philosophySubheading ?? DEFAULT_BUSINESS_SETTINGS.philosophySubheading,
+    philosophyPillars: Array.isArray(settings.philosophyPillars)
+      ? (settings.philosophyPillars as any)
+      : DEFAULT_BUSINESS_SETTINGS.philosophyPillars,
+    howWeWorkEyebrow:
+      settings.howWeWorkEyebrow || DEFAULT_BUSINESS_SETTINGS.howWeWorkEyebrow,
+    howWeWorkHeading:
+      settings.howWeWorkHeading || DEFAULT_BUSINESS_SETTINGS.howWeWorkHeading,
+    howWeWorkSubheading:
+      settings.howWeWorkSubheading ?? DEFAULT_BUSINESS_SETTINGS.howWeWorkSubheading,
+    howWeWorkSteps: Array.isArray(settings.howWeWorkSteps)
+      ? (settings.howWeWorkSteps as any)
+      : DEFAULT_BUSINESS_SETTINGS.howWeWorkSteps,
     whatsappEnabled: settings.whatsappEnabled ?? false,
     whatsappUrl: settings.whatsappUrl || "",
     whatsappMessage: settings.whatsappMessage || "",
@@ -550,6 +659,23 @@ export async function updateBusinessSettings(
       aboutImageAlt: formData.aboutImageAlt || DEFAULT_BUSINESS_SETTINGS.aboutImageAlt,
       aboutImagePosition: formData.aboutImagePosition || DEFAULT_BUSINESS_SETTINGS.aboutImagePosition,
       aboutPublished: formData.aboutPublished ?? true,
+      aboutPillars: (formData.aboutPillars ?? DEFAULT_BUSINESS_SETTINGS.aboutPillars) as any,
+      leadershipEyebrow: formData.leadershipEyebrow || DEFAULT_BUSINESS_SETTINGS.leadershipEyebrow,
+      leadershipHeading: formData.leadershipHeading || DEFAULT_BUSINESS_SETTINGS.leadershipHeading,
+      leadershipSubheading:
+        formData.leadershipSubheading ?? DEFAULT_BUSINESS_SETTINGS.leadershipSubheading,
+      philosophyEyebrow: formData.philosophyEyebrow || DEFAULT_BUSINESS_SETTINGS.philosophyEyebrow,
+      philosophyHeading: formData.philosophyHeading || DEFAULT_BUSINESS_SETTINGS.philosophyHeading,
+      philosophySubheading:
+        formData.philosophySubheading ?? DEFAULT_BUSINESS_SETTINGS.philosophySubheading,
+      philosophyPillars: (formData.philosophyPillars ??
+        DEFAULT_BUSINESS_SETTINGS.philosophyPillars) as any,
+      howWeWorkEyebrow: formData.howWeWorkEyebrow || DEFAULT_BUSINESS_SETTINGS.howWeWorkEyebrow,
+      howWeWorkHeading: formData.howWeWorkHeading || DEFAULT_BUSINESS_SETTINGS.howWeWorkHeading,
+      howWeWorkSubheading:
+        formData.howWeWorkSubheading ?? DEFAULT_BUSINESS_SETTINGS.howWeWorkSubheading,
+      howWeWorkSteps: (formData.howWeWorkSteps ??
+        DEFAULT_BUSINESS_SETTINGS.howWeWorkSteps) as any,
       whatsappEnabled: formData.whatsappEnabled ?? false,
       whatsappUrl: formData.whatsappUrl?.trim() || "",
       whatsappMessage: formData.whatsappMessage?.trim() || "",
@@ -584,6 +710,20 @@ export async function updateBusinessSettings(
       aboutImageAlt: formData.aboutImageAlt,
       aboutImagePosition: formData.aboutImagePosition,
       aboutPublished: formData.aboutPublished,
+      aboutPillars: formData.aboutPillars !== undefined ? (formData.aboutPillars as any) : undefined,
+      leadershipEyebrow: formData.leadershipEyebrow,
+      leadershipHeading: formData.leadershipHeading,
+      leadershipSubheading: formData.leadershipSubheading,
+      philosophyEyebrow: formData.philosophyEyebrow,
+      philosophyHeading: formData.philosophyHeading,
+      philosophySubheading: formData.philosophySubheading,
+      philosophyPillars:
+        formData.philosophyPillars !== undefined ? (formData.philosophyPillars as any) : undefined,
+      howWeWorkEyebrow: formData.howWeWorkEyebrow,
+      howWeWorkHeading: formData.howWeWorkHeading,
+      howWeWorkSubheading: formData.howWeWorkSubheading,
+      howWeWorkSteps:
+        formData.howWeWorkSteps !== undefined ? (formData.howWeWorkSteps as any) : undefined,
       whatsappEnabled: formData.whatsappEnabled,
       whatsappUrl:
         formData.whatsappUrl !== undefined ? formData.whatsappUrl.trim() : undefined,
@@ -622,6 +762,24 @@ export async function updateBusinessSettings(
     aboutImageAlt: updated.aboutImageAlt,
     aboutImagePosition: updated.aboutImagePosition,
     aboutPublished: updated.aboutPublished,
+    aboutPillars: Array.isArray(updated.aboutPillars)
+      ? (updated.aboutPillars as any)
+      : DEFAULT_BUSINESS_SETTINGS.aboutPillars,
+    leadershipEyebrow: updated.leadershipEyebrow,
+    leadershipHeading: updated.leadershipHeading,
+    leadershipSubheading: updated.leadershipSubheading,
+    philosophyEyebrow: updated.philosophyEyebrow,
+    philosophyHeading: updated.philosophyHeading,
+    philosophySubheading: updated.philosophySubheading,
+    philosophyPillars: Array.isArray(updated.philosophyPillars)
+      ? (updated.philosophyPillars as any)
+      : DEFAULT_BUSINESS_SETTINGS.philosophyPillars,
+    howWeWorkEyebrow: updated.howWeWorkEyebrow,
+    howWeWorkHeading: updated.howWeWorkHeading,
+    howWeWorkSubheading: updated.howWeWorkSubheading,
+    howWeWorkSteps: Array.isArray(updated.howWeWorkSteps)
+      ? (updated.howWeWorkSteps as any)
+      : DEFAULT_BUSINESS_SETTINGS.howWeWorkSteps,
     whatsappEnabled: updated.whatsappEnabled,
     whatsappUrl: updated.whatsappUrl,
     whatsappMessage: updated.whatsappMessage,
