@@ -121,6 +121,7 @@ export interface PhilosophyPillarItem {
   subtitle: string;
   description: string;
   scope?: string;
+  image?: string;
 }
 
 export interface HowWeWorkStepItem {

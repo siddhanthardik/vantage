@@ -151,31 +151,34 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettingsData = {
   philosophyEyebrow: "OUR PHILOSOPHY",
   philosophyHeading: "Protect. Perform. Preserve.",
   philosophySubheading:
-    "Financial well-being is about more than building wealth. It is about safeguarding what matters, making informed decisions and keeping your plan aligned with your goals.",
+    "A connected approach to financial well-being, from safeguarding what matters to building and sustaining your future.",
   philosophyPillars: [
     {
       key: "PROTECT",
-      title: "PROTECT",
+      title: "Protect",
       subtitle: "Safeguard what matters.",
       description:
-        "Assess life, health and liability risks so your family's financial responsibilities and assets remain well supported.",
-      scope: "Life • Health • Liabilities • Assets",
+        "Protect your family, assets and financial commitments by understanding risks and exploring suitable protection solutions.",
+      scope: "Family • Health • Assets",
+      image: "/images/services/wealth-protection-hero.png",
     },
     {
       key: "PERFORM",
-      title: "PERFORM",
-      subtitle: "Make informed financial decisions.",
+      title: "Perform",
+      subtitle: "Make Your Wealth Work.",
       description:
-        "Evaluate suitable investment avenues, financing structures and tax considerations aligned with your objectives and time horizon.",
-      scope: "Investments • Financing • Tax Planning",
+        "Pursue your financial aspirations through disciplined investments, efficient financing and informed tax decisions.",
+      scope: "Investments • Financing • Tax",
+      image: "/images/home/philosophy-perform.png",
     },
     {
       key: "PRESERVE",
-      title: "PRESERVE",
-      subtitle: "Align wealth with long-term goals.",
+      title: "Preserve",
+      subtitle: "Secure Your Financial Future.",
       description:
-        "Plan for retirement readiness, dependable cash flow and regular portfolio reviews as life circumstances evolve.",
-      scope: "Retirement • Continuity • Portfolio Reviews",
+        "Prepare for retirement, manage long-term financial needs and maintain financial confidence through life's transitions.",
+      scope: "Retirement • Income • Continuity",
+      image: "/images/home/philosophy-preserve.png",
     },
   ],
   howWeWorkEyebrow: "HOW WE WORK",

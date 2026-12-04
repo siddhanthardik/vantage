@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Users, Clock, Award } from "lucide-react";
 import SectionKicker from "@/components/ui/SectionKicker";
+import PhilosophySection from "@/components/home/PhilosophySection";
 import {
   getPublishedServicesByPillar,
   getBusinessSettings,
@@ -801,69 +802,12 @@ export default async function HomePage() {
       </section>
 
       {/* SECTION 4 — OUR PHILOSOPHY (3P) */}
-      <section
-        id="philosophy"
-        aria-labelledby="philosophy-heading"
-        className="py-16 sm:py-20 bg-[#FFFFFF] border-b border-[#E5DFD5]"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center max-w-3xl mx-auto space-y-3">
-            <SectionKicker align="center" textColor="#B08D57">
-              {philosophyEyebrow}
-            </SectionKicker>
-
-            <h2
-              id="philosophy-heading"
-              className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.2]"
-            >
-              {philosophyHeading}
-            </h2>
-
-            {philosophySubheading && (
-              <p className="text-[16px] text-[#172B46]/80 font-normal leading-relaxed">
-                {philosophySubheading}
-              </p>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {philosophyPillars.map((pillar, idx) => (
-              <div
-                key={pillar.key || idx}
-                className="bg-[#FAF8F5] border border-[#E5DFD5] border-t-2 border-t-[#B08D57] rounded-sm p-8 flex flex-col justify-between space-y-6"
-              >
-                <div className="space-y-3">
-                  <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#B08D57]">
-                    0{idx + 1} &mdash; {pillar.title}
-                  </span>
-                  <h3 className="text-[20px] sm:text-[22px] font-semibold text-[#172B46] leading-snug">
-                    {pillar.subtitle}
-                  </h3>
-                  <p className="text-[14px] sm:text-[15px] text-[#172B46]/75 font-normal leading-relaxed">
-                    {pillar.description}
-                  </p>
-                </div>
-
-                {pillar.scope && (
-                  <div className="pt-4 border-t border-[#E5DFD5] text-xs font-semibold text-[#172B46]/80 tracking-wide">
-                    {pillar.scope}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <div className="text-center">
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-2 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] px-7 py-3.5 rounded-sm text-xs font-bold uppercase tracking-wider transition-all shadow-sm group"
-            >
-              <span>Explore Our Financial Solutions</span>
-              <ArrowRight className="w-4 h-4 text-[#C9A975] group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <PhilosophySection
+        eyebrow={philosophyEyebrow}
+        heading={philosophyHeading}
+        subheading={philosophySubheading}
+        pillars={philosophyPillars}
+      />
 
       {/* SECTION 5 — OUR FINANCIAL SOLUTIONS */}
       <section
