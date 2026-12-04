@@ -71,7 +71,7 @@ async function LeadershipAndMentorsContent({
           : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
 
   return (
-    <div className="space-y-16">
+    <div className={mentors.length > 0 ? "space-y-16" : ""}>
       {/* 4 Senior Leadership Profiles */}
       {leaders.length === 0 ? (
         <div className="bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm p-8 text-center max-w-2xl mx-auto space-y-2">
@@ -247,23 +247,23 @@ async function LeadershipAndMentorsContent({
         </div>
       )}
 
-      {/* Separate Mentors Subsection */}
-      <div className="border-t border-[#E5DFD5] pt-14 space-y-8">
-        <div className="max-w-2xl space-y-2">
-          <SectionKicker linePosition="left" textColor="#B08D57">
-            MENTORSHIP &amp; COUNSEL
-          </SectionKicker>
-          <h3 className="text-[24px] sm:text-[28px] font-semibold text-[#172B46] tracking-tight">
-            {mentorsHeading}
-          </h3>
-          {mentorsSubheading && (
-            <p className="text-[15px] text-[#172B46]/75 font-normal leading-relaxed">
-              {mentorsSubheading}
-            </p>
-          )}
-        </div>
+      {/* Separate Mentors Subsection — rendered only when >= 1 published mentor exists */}
+      {mentors.length > 0 && (
+        <div className="border-t border-[#E5DFD5] pt-14 space-y-8">
+          <div className="space-y-2">
+            <SectionKicker linePosition="left" textColor="#B08D57">
+              MENTORSHIP &amp; COUNSEL
+            </SectionKicker>
+            <h3 className="text-[24px] sm:text-[28px] font-semibold text-[#172B46] tracking-tight">
+              {mentorsHeading}
+            </h3>
+            {mentorsSubheading && (
+              <p className="text-[15px] text-[#172B46]/75 font-normal leading-relaxed max-w-3xl">
+                {mentorsSubheading}
+              </p>
+            )}
+          </div>
 
-        {mentors.length > 0 ? (
           <div
             className={`grid gap-7 ${
               mentors.length === 1
@@ -331,14 +331,8 @@ async function LeadershipAndMentorsContent({
               </div>
             ))}
           </div>
-        ) : (
-          <div className="bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm p-6 sm:p-8 max-w-2xl">
-            <p className="text-[14px] text-[#172B46]/75 font-normal leading-relaxed">
-              Our advisory practice draws upon seasoned industry mentors alongside our core leadership team. Published mentor profiles added in the Team CMS appear in this section automatically.
-            </p>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -633,29 +627,39 @@ export default async function AboutPage() {
         className="py-16 sm:py-20 bg-[#FFFFFF] border-b border-[#E5DFD5]"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="max-w-3xl space-y-4">
-            <SectionKicker linePosition="left" textColor="#B08D57">
-              HOW WE PARTNER WITH YOU
-            </SectionKicker>
+          <div className="space-y-6">
+            <div className="space-y-3">
+              <SectionKicker linePosition="left" textColor="#B08D57">
+                HOW WE PARTNER WITH YOU
+              </SectionKicker>
 
-            <h2 className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.2]">
-              {aboutPage.section4Heading}
-            </h2>
+              <h2 className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.2]">
+                {aboutPage.section4Heading}
+              </h2>
 
-            <p className="text-[17px] sm:text-[18px] font-medium text-[#B08D57] leading-snug">
-              {aboutPage.section4Subheading}
-            </p>
-
-            <div className="space-y-4 pt-1">
-              {section4Paragraphs.map((para, idx) => (
-                <p
-                  key={idx}
-                  className="text-[15px] sm:text-[16px] text-[#172B46]/80 font-normal leading-relaxed"
-                >
-                  {para}
-                </p>
-              ))}
+              <p className="text-[17px] sm:text-[18px] font-medium text-[#B08D57] leading-snug">
+                {aboutPage.section4Subheading}
+              </p>
             </div>
+
+            {section4Paragraphs.length > 0 && (
+              <div
+                className={`grid gap-6 lg:gap-12 ${
+                  section4Paragraphs.length >= 2
+                    ? "grid-cols-1 lg:grid-cols-2"
+                    : "grid-cols-1 max-w-4xl"
+                }`}
+              >
+                {section4Paragraphs.map((para, idx) => (
+                  <p
+                    key={idx}
+                    className="text-[15px] sm:text-[16px] text-[#172B46]/80 font-normal leading-relaxed"
+                  >
+                    {para}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -698,29 +702,41 @@ export default async function AboutPage() {
         className="py-16 sm:py-20 bg-[#F7F5F0] border-b border-[#E5DFD5]"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="max-w-3xl space-y-4">
-            <SectionKicker linePosition="left" textColor="#B08D57">
-              LEADERSHIP &amp; STEWARDSHIP
-            </SectionKicker>
+          <div className="space-y-6">
+            <div className="space-y-3">
+              <SectionKicker linePosition="left" textColor="#B08D57">
+                LEADERSHIP &amp; STEWARDSHIP
+              </SectionKicker>
 
-            <h2 className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.2]">
-              {aboutPage.section5Heading}
-            </h2>
+              <h2 className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.2]">
+                {aboutPage.section5Heading}
+              </h2>
 
-            <p className="text-[17px] sm:text-[18px] font-medium text-[#B08D57] leading-snug">
-              {aboutPage.section5Subheading}
-            </p>
-
-            <div className="space-y-4 pt-1">
-              {section5IntroParagraphs.map((para, idx) => (
-                <p
-                  key={idx}
-                  className="text-[15px] sm:text-[16px] text-[#172B46]/80 font-normal leading-relaxed"
-                >
-                  {para}
-                </p>
-              ))}
+              <p className="text-[17px] sm:text-[18px] font-medium text-[#B08D57] leading-snug">
+                {aboutPage.section5Subheading}
+              </p>
             </div>
+
+            {section5IntroParagraphs.length > 0 && (
+              <div
+                className={`grid gap-6 lg:gap-10 pt-1 ${
+                  section5IntroParagraphs.length >= 3
+                    ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                    : section5IntroParagraphs.length === 2
+                      ? "grid-cols-1 lg:grid-cols-2"
+                      : "grid-cols-1 max-w-4xl"
+                }`}
+              >
+                {section5IntroParagraphs.map((para, idx) => (
+                  <p
+                    key={idx}
+                    className="text-[15px] sm:text-[16px] text-[#172B46]/80 font-normal leading-relaxed"
+                  >
+                    {para}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
 
           <Suspense fallback={<LeadershipFallback />}>
