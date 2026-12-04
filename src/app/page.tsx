@@ -528,10 +528,6 @@ export default async function HomePage() {
     settings.aboutClosingStatement ??
     DEFAULT_BUSINESS_SETTINGS.aboutClosingStatement ??
     "";
-  const aboutPillars =
-    settings.aboutPillars && settings.aboutPillars.length > 0
-      ? settings.aboutPillars
-      : DEFAULT_BUSINESS_SETTINGS.aboutPillars || [];
   const aboutCtaText =
     settings.aboutCtaText ||
     DEFAULT_BUSINESS_SETTINGS.aboutCtaText ||
@@ -684,7 +680,7 @@ export default async function HomePage() {
         aria-labelledby="about-vantage-heading"
         className="py-16 sm:py-20 bg-[#FFFFFF] border-b border-[#E5DFD5]"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-7 space-y-5">
               <SectionKicker linePosition="left" textColor="#B08D57">
@@ -740,22 +736,6 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
-
-          {aboutPillars.length > 0 && (
-            <div className="border-t border-[#E5DFD5] pt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-              {aboutPillars.map((pillar, idx) => (
-                <div key={idx} className="space-y-2">
-                  <div className="w-8 h-[2px] bg-[#B08D57]" />
-                  <h3 className="text-[16px] font-semibold text-[#172B46]">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-[14px] text-[#172B46]/75 font-normal leading-relaxed">
-                    {pillar.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </section>
 
