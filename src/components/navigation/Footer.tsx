@@ -75,11 +75,6 @@ export default function Footer({ services = [], settings }: FooterProps) {
                 </Link>
               </li>
               <li>
-                <Link href="/philosophy" className="hover:text-[#B08D57] transition-colors">
-                  Our Philosophy
-                </Link>
-              </li>
-              <li>
                 <Link href="/services" className="hover:text-[#B08D57] transition-colors">
                   Our Services
                 </Link>

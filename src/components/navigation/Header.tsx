@@ -30,7 +30,6 @@ export default function Header({ services = [] }: HeaderProps) {
 
   const isHome = pathname === "/";
   const isAbout = pathname === "/about";
-  const isPhilosophy = pathname === "/philosophy";
   const isServices = pathname.startsWith("/services");
   const isInsights = pathname === "/insights";
   const isContact = pathname === "/contact";
@@ -76,18 +75,6 @@ export default function Header({ services = [] }: HeaderProps) {
             >
               About Us
               {isAbout && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#B08D57]" />
-              )}
-            </Link>
-
-            <Link
-              href="/philosophy"
-              className={`relative py-2 transition-colors hover:text-[#B08D57] ${
-                isPhilosophy ? "text-[#172B46] font-semibold" : "text-[#172B46]/85"
-              }`}
-            >
-              Our Philosophy
-              {isPhilosophy && (
                 <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#B08D57]" />
               )}
             </Link>
@@ -210,13 +197,6 @@ export default function Header({ services = [] }: HeaderProps) {
             className="block text-sm font-medium text-[#172B46] hover:text-[#B08D57]"
           >
             About Us
-          </Link>
-          <Link
-            href="/philosophy"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-[#172B46] hover:text-[#B08D57]"
-          >
-            Our Philosophy
           </Link>
 
           <div className="pt-2 pb-2">

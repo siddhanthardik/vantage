@@ -651,7 +651,7 @@ export default async function HomePage() {
                 </Link>
 
                 <Link
-                  href="/philosophy"
+                  href="#philosophy"
                   className="inline-flex items-center justify-center gap-2 border border-[#172B46] bg-transparent hover:bg-[#172B46] text-[#172B46] hover:text-[#FFFFFF] px-7 py-3.5 rounded-sm text-xs font-semibold tracking-wider transition-all duration-300"
                 >
                   Explore Our Approach
@@ -855,10 +855,10 @@ export default async function HomePage() {
 
           <div className="text-center">
             <Link
-              href="/philosophy"
+              href="/services"
               className="inline-flex items-center gap-2 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] px-7 py-3.5 rounded-sm text-xs font-bold uppercase tracking-wider transition-all shadow-sm group"
             >
-              <span>Discover Our 3P Philosophy</span>
+              <span>Explore Our Financial Solutions</span>
               <ArrowRight className="w-4 h-4 text-[#C9A975] group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>

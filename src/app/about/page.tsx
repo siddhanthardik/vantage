@@ -442,10 +442,10 @@ export default async function AboutPage() {
                 </Link>
 
                 <Link
-                  href="/philosophy"
+                  href="#our-approach"
                   className="inline-flex items-center justify-center gap-2 border border-[#172B46] bg-transparent hover:bg-[#172B46] text-[#172B46] hover:text-[#FFFFFF] px-7 py-3.5 rounded-sm text-xs font-semibold tracking-wider transition-all duration-300"
                 >
-                  Explore Our 3P Philosophy
+                  Explore Our Approach
                 </Link>
               </div>
             </div>

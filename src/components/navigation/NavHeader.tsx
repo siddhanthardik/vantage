@@ -46,13 +46,6 @@ export function NavHeaderFallback() {
               About Us
             </Link>
 
-            <Link
-              href="/philosophy"
-              className="relative py-2 transition-colors hover:text-[#B08D57] text-[#172B46]/85"
-            >
-              Our Philosophy
-            </Link>
-
             <div className="relative">
               <Link
                 href="/services"
