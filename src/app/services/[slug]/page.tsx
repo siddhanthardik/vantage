@@ -437,7 +437,7 @@ async function DynamicServiceContent({ params }: ServicePageProps) {
                     className="bg-[#FFFFFF] border border-[#E5DFD5] rounded-sm overflow-hidden flex flex-col justify-between hover:border-[#B08D57] hover:shadow-md transition-all group"
                   >
                     {feat.image && (
-                      <div className="relative w-full h-36 bg-[#F7F5F0] overflow-hidden">
+                      <div className="relative w-full aspect-[16/10] bg-[#F7F5F0] overflow-hidden">
                         <Image
                           src={feat.image}
                           alt={feat.title}
