@@ -170,6 +170,32 @@ export async function getPublishedTeamMembers(): Promise<TeamMemberItem[]> {
 }
 
 /**
+ * Fetch Published Mentors ordered by display order.
+ * Authoritative PostgreSQL query with no hardcoded runtime JSON fallback.
+ */
+export async function getPublishedMentors(): Promise<TeamMemberItem[]> {
+  "use cache";
+  cacheTag("team-members", "team");
+
+  if (!prisma) {
+    throw new Error("Database client unavailable: cannot query published mentors without PostgreSQL connection.");
+  }
+
+  const dbMentors = await prisma.teamMember.findMany({
+    where: { roleType: "MENTOR", status: "PUBLISHED" },
+    orderBy: { displayOrder: "asc" },
+  });
+
+  return dbMentors.map((m: any) => ({
+    ...m,
+    photoUrl: normalizePhotoUrl(m.photoUrl),
+    experienceYears: m.experienceYears ? formatExperience(m.experienceYears) : null,
+    createdAt: m.createdAt.toISOString(),
+    updatedAt: m.updatedAt.toISOString(),
+  })) as unknown as TeamMemberItem[];
+}
+
+/**
  * Fetch all Team Members and Founder for Admin CMS.
  * Prioritizes PostgreSQL as the primary source of truth and keeps fallback store synced.
  */

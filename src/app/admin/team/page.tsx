@@ -50,7 +50,9 @@ export default function AdminTeamListPage() {
   }, []);
 
   const founder = members.find((m) => m.roleType === "FOUNDER") || members[0];
-  const teamMembers = members.filter((m) => m.roleType === "TEAM");
+  const teamMembers = members.filter(
+    (m) => m.roleType === "TEAM" || m.roleType === "MENTOR"
+  );
 
   const handleToggleStatus = async (member: TeamMemberItem) => {
     const newStatus = member.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
@@ -116,7 +118,9 @@ export default function AdminTeamListPage() {
       if (!res.ok) throw new Error("Failed to update display order");
 
       setMembers((prev) => {
-        const nonTeam = prev.filter((m) => m.roleType !== "TEAM");
+        const nonTeam = prev.filter(
+          (m) => m.roleType !== "TEAM" && m.roleType !== "MENTOR"
+        );
         return [...nonTeam, ...newTeam];
       });
       setActionMessage({ type: "success", text: "Team display order updated." });

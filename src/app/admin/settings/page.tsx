@@ -75,6 +75,29 @@ export default function AdminSettingsPage() {
     howWeWorkHeading: "A Considered Process Around Your Goals.",
     howWeWorkSubheading: "",
     howWeWorkSteps: [],
+    aboutPageData: {
+      section1Heading: "About Vantage Wealth",
+      section1Subheading: "Your Trusted Partner in Financial Well-being",
+      section1Body: "",
+      section2Heading: "Who We Serve",
+      section2Subheading:
+        "Financial Solutions for Every Stage of Your Professional Journey",
+      section2Body: "",
+      section3Heading: "Why Vantage Wealth",
+      section3Subheading:
+        "Professional Expertise. Personal Understanding. Lasting Relationships.",
+      section3Body: "",
+      section4Heading: "Our Approach & Commitment",
+      section4Subheading:
+        "Understanding Your Needs. Connecting the Right Solutions.",
+      section4Body: "",
+      section5Heading: "Our Leadership Team",
+      section5Subheading:
+        "Experienced Professionals. Shared Values. One Commitment.",
+      section5Intro: "",
+      mentorsHeading: "Our Mentors",
+      mentorsSubheading: "Experienced Perspectives Guiding Our Practice.",
+    },
     whatsappEnabled: false,
     whatsappUrl: "",
     whatsappMessage: "",
@@ -166,6 +189,7 @@ export default function AdminSettingsPage() {
             howWeWorkSteps: Array.isArray(data.settings.howWeWorkSteps)
               ? data.settings.howWeWorkSteps
               : [],
+            aboutPageData: data.settings.aboutPageData || undefined,
             whatsappEnabled: data.settings.whatsappEnabled ?? false,
             whatsappUrl: data.settings.whatsappUrl || "",
             whatsappMessage: data.settings.whatsappMessage || "",
@@ -1092,6 +1116,148 @@ export default function AdminSettingsPage() {
             </div>
           </div>
         </div>
+
+        {/* 1.7 DEDICATED ABOUT US PAGE (/about) CMS */}
+        {formData.aboutPageData && (
+          <div className="bg-[#FFFFFF] p-6 sm:p-7 rounded-sm border border-[#E5DFD5] shadow-2xs space-y-5">
+            <h2 className="text-sm font-sans font-bold text-[#172B46] border-b border-[#E5DFD5] pb-2 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#B08D57]" />
+              <span>Dedicated About Us Page (/about) Content</span>
+            </h2>
+
+            {[
+              {
+                label: "Section 1 — About Vantage Wealth",
+                hKey: "section1Heading" as const,
+                sKey: "section1Subheading" as const,
+                bKey: "section1Body" as const,
+              },
+              {
+                label: "Section 2 — Who We Serve",
+                hKey: "section2Heading" as const,
+                sKey: "section2Subheading" as const,
+                bKey: "section2Body" as const,
+              },
+              {
+                label: "Section 3 — Why Vantage Wealth",
+                hKey: "section3Heading" as const,
+                sKey: "section3Subheading" as const,
+                bKey: "section3Body" as const,
+              },
+              {
+                label: "Section 4 — Our Approach & Commitment",
+                hKey: "section4Heading" as const,
+                sKey: "section4Subheading" as const,
+                bKey: "section4Body" as const,
+              },
+              {
+                label: "Section 5 — Our Leadership Team",
+                hKey: "section5Heading" as const,
+                sKey: "section5Subheading" as const,
+                bKey: "section5Intro" as const,
+              },
+            ].map((sec, idx) => (
+              <div
+                key={sec.hKey}
+                className={`${idx > 0 ? "border-t border-[#E5DFD5] pt-4" : ""} space-y-3`}
+              >
+                <span className="block text-xs font-bold uppercase tracking-wider text-[#172B46]">
+                  {sec.label}
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input
+                    type="text"
+                    value={formData.aboutPageData?.[sec.hKey] || ""}
+                    onChange={(e) => {
+                      setIsDirty(true);
+                      setFormData({
+                        ...formData,
+                        aboutPageData: {
+                          ...formData.aboutPageData!,
+                          [sec.hKey]: e.target.value,
+                        },
+                      });
+                    }}
+                    placeholder="Section Heading"
+                    className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs font-semibold text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+                  />
+                  <input
+                    type="text"
+                    value={formData.aboutPageData?.[sec.sKey] || ""}
+                    onChange={(e) => {
+                      setIsDirty(true);
+                      setFormData({
+                        ...formData,
+                        aboutPageData: {
+                          ...formData.aboutPageData!,
+                          [sec.sKey]: e.target.value,
+                        },
+                      });
+                    }}
+                    placeholder="Section Subheading"
+                    className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+                  />
+                </div>
+                <textarea
+                  rows={4}
+                  value={formData.aboutPageData?.[sec.bKey] || ""}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({
+                      ...formData,
+                      aboutPageData: {
+                        ...formData.aboutPageData!,
+                        [sec.bKey]: e.target.value,
+                      },
+                    });
+                  }}
+                  placeholder="Separate multiple paragraphs with a blank line."
+                  className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+                />
+              </div>
+            ))}
+
+            <div className="border-t border-[#E5DFD5] pt-4 space-y-3">
+              <span className="block text-xs font-bold uppercase tracking-wider text-[#172B46]">
+                Mentors Subsection Header (Profiles managed under Admin &rarr; Team with Mentor role)
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input
+                  type="text"
+                  value={formData.aboutPageData?.mentorsHeading || ""}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({
+                      ...formData,
+                      aboutPageData: {
+                        ...formData.aboutPageData!,
+                        mentorsHeading: e.target.value,
+                      },
+                    });
+                  }}
+                  placeholder="Our Mentors"
+                  className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs font-semibold text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+                />
+                <input
+                  type="text"
+                  value={formData.aboutPageData?.mentorsSubheading || ""}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setFormData({
+                      ...formData,
+                      aboutPageData: {
+                        ...formData.aboutPageData!,
+                        mentorsSubheading: e.target.value,
+                      },
+                    });
+                  }}
+                  placeholder="Experienced Perspectives Guiding Our Practice."
+                  className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] rounded-sm focus:outline-none focus:border-[#B08D57]"
+                />
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* 2. CORPORATE IDENTITY */}
         <div className="bg-[#FFFFFF] p-6 sm:p-7 rounded-sm border border-[#E5DFD5] shadow-2xs space-y-4">

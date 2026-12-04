@@ -67,6 +67,8 @@ export async function PUT(req: NextRequest) {
     revalidatePath("/", "layout");
     revalidatePath("/", "page");
     revalidatePath("/");
+    revalidatePath("/about", "page");
+    revalidatePath("/about");
     revalidatePath("/contact");
     revalidatePath("/consultation");
 

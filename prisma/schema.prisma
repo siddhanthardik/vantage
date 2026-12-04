@@ -302,6 +302,7 @@ model BusinessSettings {
   aboutImageAlt         String   @default("Vantage Wealth Advisory Office")
   aboutImagePosition    String   @default("object-center")
   aboutPublished        Boolean  @default(true)
+  aboutPageData         Json?
 
   // Homepage Leadership, Philosophy & How We Work CMS Configuration
   leadershipEyebrow     String   @default("OUR LEADERSHIP TEAM")
@@ -328,6 +329,7 @@ model BusinessSettings {
 enum MemberRole {
   FOUNDER
   TEAM
+  MENTOR
 }
 
 enum MemberStatus {

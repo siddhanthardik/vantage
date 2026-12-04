@@ -94,6 +94,34 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettingsData = {
   aboutImageAlt: "Vantage Wealth Advisory Office",
   aboutImagePosition: "object-center",
   aboutPublished: true,
+  aboutPageData: {
+    section1Heading: "About Vantage Wealth",
+    section1Subheading: "Your Trusted Partner in Financial Well-being",
+    section1Body:
+      "Born from a personal investing journey and backed by decades of financial leadership experience, Vantage Wealth was founded on a simple belief: financial well-being requires more than choosing the right investments. It calls for clarity, discipline and a connected approach to financial decisions.\n\nGuided by our philosophy of Protect. Perform. Preserve., we bring together investment solutions, risk protection, strategic financing, tax planning support and retirement solutions to help individuals and families build a stronger financial future.",
+    section2Heading: "Who We Serve",
+    section2Subheading:
+      "Financial Solutions for Every Stage of Your Professional Journey",
+    section2Body:
+      "We work with young professionals building their financial foundations, established professionals focused on growing and managing wealth, and individuals approaching retirement who seek financial independence and lasting security.\n\nEach stage brings unique opportunities, responsibilities and financial priorities. Our focus is on connecting clients with relevant solutions that reflect their ambitions, circumstances and evolving needs.",
+    section3Heading: "Why Vantage Wealth",
+    section3Subheading:
+      "Professional Expertise. Personal Understanding. Lasting Relationships.",
+    section3Body:
+      "What sets Vantage Wealth apart is the combination of professional credibility, practical investment experience and a genuine commitment to understanding each client's financial needs.\n\nBacked by 3 decades of leadership experience in global financial institutions, team of Chartered Accountants with specialised knowledge, we bring financial discipline and a relationship-led approach to every engagement.\n\nWe take the time to listen, simplify complex choices and help clients make informed decisions, building relationships founded on trust, transparency and long-term commitment.",
+    section4Heading: "Our Approach & Commitment",
+    section4Subheading:
+      "Understanding Your Needs. Connecting the Right Solutions.",
+    section4Body:
+      "We begin by understanding your financial goals, existing investments, commitments and future priorities. We then assess your needs and connect you with suitable solutions across investments, protection, financing and retirement.\n\nOur commitment extends beyond individual transactions through ongoing engagement, periodic reviews and transparent communication, helping you navigate changing financial needs with clarity and confidence.",
+    section5Heading: "Our Leadership Team",
+    section5Subheading:
+      "Experienced Professionals. Shared Values. One Commitment.",
+    section5Intro:
+      "At Vantage Wealth, we believe that trusted financial relationships are built on experience, integrity and a deep understanding of our clients' needs.\n\nOur leadership team brings together diverse professional expertise, practical experience and a shared commitment to delivering thoughtful, personalised financial solutions.\n\nUnited by our philosophy of Protect. Perform. Preserve., we aim to simplify financial decisions, build lasting relationships and help clients pursue their financial aspirations with confidence.",
+    mentorsHeading: "Our Mentors",
+    mentorsSubheading: "Experienced Perspectives Guiding Our Practice.",
+  },
   aboutPillars: [
     {
       title: "Who We Are",
@@ -580,6 +608,10 @@ export async function getBusinessSettings(): Promise<BusinessSettingsData> {
     aboutImageAlt: settings.aboutImageAlt || DEFAULT_BUSINESS_SETTINGS.aboutImageAlt,
     aboutImagePosition: settings.aboutImagePosition || DEFAULT_BUSINESS_SETTINGS.aboutImagePosition,
     aboutPublished: settings.aboutPublished ?? true,
+    aboutPageData:
+      settings.aboutPageData && typeof settings.aboutPageData === "object"
+        ? (settings.aboutPageData as any)
+        : DEFAULT_BUSINESS_SETTINGS.aboutPageData,
     aboutPillars: Array.isArray(settings.aboutPillars)
       ? (settings.aboutPillars as any)
       : DEFAULT_BUSINESS_SETTINGS.aboutPillars,
@@ -659,6 +691,7 @@ export async function updateBusinessSettings(
       aboutImageAlt: formData.aboutImageAlt || DEFAULT_BUSINESS_SETTINGS.aboutImageAlt,
       aboutImagePosition: formData.aboutImagePosition || DEFAULT_BUSINESS_SETTINGS.aboutImagePosition,
       aboutPublished: formData.aboutPublished ?? true,
+      aboutPageData: (formData.aboutPageData ?? DEFAULT_BUSINESS_SETTINGS.aboutPageData) as any,
       aboutPillars: (formData.aboutPillars ?? DEFAULT_BUSINESS_SETTINGS.aboutPillars) as any,
       leadershipEyebrow: formData.leadershipEyebrow || DEFAULT_BUSINESS_SETTINGS.leadershipEyebrow,
       leadershipHeading: formData.leadershipHeading || DEFAULT_BUSINESS_SETTINGS.leadershipHeading,
@@ -710,6 +743,8 @@ export async function updateBusinessSettings(
       aboutImageAlt: formData.aboutImageAlt,
       aboutImagePosition: formData.aboutImagePosition,
       aboutPublished: formData.aboutPublished,
+      aboutPageData:
+        formData.aboutPageData !== undefined ? (formData.aboutPageData as any) : undefined,
       aboutPillars: formData.aboutPillars !== undefined ? (formData.aboutPillars as any) : undefined,
       leadershipEyebrow: formData.leadershipEyebrow,
       leadershipHeading: formData.leadershipHeading,
@@ -762,6 +797,10 @@ export async function updateBusinessSettings(
     aboutImageAlt: updated.aboutImageAlt,
     aboutImagePosition: updated.aboutImagePosition,
     aboutPublished: updated.aboutPublished,
+    aboutPageData:
+      updated.aboutPageData && typeof updated.aboutPageData === "object"
+        ? (updated.aboutPageData as any)
+        : DEFAULT_BUSINESS_SETTINGS.aboutPageData,
     aboutPillars: Array.isArray(updated.aboutPillars)
       ? (updated.aboutPillars as any)
       : DEFAULT_BUSINESS_SETTINGS.aboutPillars,

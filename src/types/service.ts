@@ -129,6 +129,26 @@ export interface HowWeWorkStepItem {
   description: string;
 }
 
+export interface AboutPageContentData {
+  section1Heading: string;
+  section1Subheading: string;
+  section1Body: string;
+  section2Heading: string;
+  section2Subheading: string;
+  section2Body: string;
+  section3Heading: string;
+  section3Subheading: string;
+  section3Body: string;
+  section4Heading: string;
+  section4Subheading: string;
+  section4Body: string;
+  section5Heading: string;
+  section5Subheading: string;
+  section5Intro: string;
+  mentorsHeading: string;
+  mentorsSubheading: string;
+}
+
 export interface BusinessSettingsData {
   companyName: string;
   tagline: string;
@@ -158,6 +178,7 @@ export interface BusinessSettingsData {
   aboutImageAlt?: string;
   aboutImagePosition?: string;
   aboutPublished?: boolean;
+  aboutPageData?: AboutPageContentData;
   // Homepage Leadership, Philosophy & How We Work CMS
   leadershipEyebrow?: string;
   leadershipHeading?: string;
