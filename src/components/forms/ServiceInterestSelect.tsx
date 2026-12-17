@@ -52,12 +52,14 @@ export default function ServiceInterestSelect({
         id={selectId}
         name={name}
         required={required}
-        disabled={disabled}
+        disabled={disabled || services.length === 0}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={selectClass}
       >
-        <option value="">{placeholder}</option>
+        <option value="">
+          {services.length > 0 ? placeholder : "No services currently available"}
+        </option>
         {services.map((service) => (
           <option key={service.slug} value={service.slug}>
             {service.title}

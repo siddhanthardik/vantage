@@ -39,16 +39,16 @@ export default function Header({ services = [] }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 w-full bg-[#FFFFFF] border-b border-[#E5DFD5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-22 sm:h-24 lg:h-28 gap-2 sm:gap-3 xl:gap-4 min-w-0">
+        <div className="flex items-center justify-between h-20 sm:h-22 lg:h-24 gap-2 sm:gap-3 xl:gap-4 min-w-0">
           {/* Exact Approved Vantage Wealth Logo */}
-          <Link href="/" className="flex items-center group py-1 min-w-0 flex-1 max-w-[214px] sm:flex-none sm:max-w-none sm:shrink-0">
-            <div className="relative w-full h-[77px] sm:w-[262px] sm:h-[89px] lg:w-[310px] lg:h-[98px]">
+          <Link href="/" className="flex items-center group py-1 min-w-0 flex-1 max-w-[193px] sm:flex-none sm:max-w-none sm:shrink-0">
+            <div className="relative w-full h-[69px] sm:w-[236px] sm:h-[80px] lg:w-[279px] lg:h-[88px]">
               <Image
                 src="/images/vantage-wealth-logo.webp"
                 alt="Vantage Wealth — Protect, Perform, Preserve"
                 fill
                 priority
-                sizes="(max-width: 640px) 214px, (max-width: 1024px) 262px, 310px"
+                sizes="(max-width: 640px) 193px, (max-width: 1024px) 236px, 279px"
                 className="object-contain object-left"
               />
             </div>
