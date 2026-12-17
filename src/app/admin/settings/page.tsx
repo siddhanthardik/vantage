@@ -122,11 +122,10 @@ export default function AdminSettingsPage() {
 
   // Media Library Modal state
   const [showMediaModal, setShowMediaModal] = useState(false);
-  const [mediaTarget, setMediaTarget] = useState<"hero" | "about">("hero");
+  const [mediaTarget, setMediaTarget] = useState<"about">("about");
   const [mediaItems, setMediaItems] = useState<any[]>([]);
   const [loadingMedia, setLoadingMedia] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const aboutFileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -206,7 +205,7 @@ export default function AdminSettingsPage() {
     loadSettings();
   }, []);
 
-  const openMediaLibrary = async (target: "hero" | "about" = "hero") => {
+  const openMediaLibrary = async (target: "about" = "about") => {
     setMediaTarget(target);
     setShowMediaModal(true);
     setLoadingMedia(true);
@@ -225,7 +224,7 @@ export default function AdminSettingsPage() {
 
   const handleImageUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    target: "hero" | "about" = mediaTarget
+    target: "about" = mediaTarget
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -241,9 +240,7 @@ export default function AdminSettingsPage() {
       uploadFormData.append("file", file);
       uploadFormData.append(
         "altText",
-        target === "about"
-          ? formData.aboutImageAlt || "Vantage Wealth Advisory Office"
-          : formData.heroImageAlt || "Homepage Hero Photograph"
+        formData.aboutImageAlt || "Vantage Wealth Advisory Office"
       );
 
       const res = await fetch("/api/admin/media", {
@@ -261,12 +258,6 @@ export default function AdminSettingsPage() {
             ...prev,
             aboutImageUrl: data.media.url,
             aboutImageAlt: data.media.altText || prev.aboutImageAlt,
-          }));
-        } else {
-          setFormData((prev) => ({
-            ...prev,
-            heroImageUrl: data.media.url,
-            heroImageAlt: data.media.altText || prev.heroImageAlt,
           }));
         }
         setShowMediaModal(false);
@@ -313,7 +304,7 @@ export default function AdminSettingsPage() {
 
       setStatusMessage({
         type: "success",
-        text: "Business settings and Homepage Hero configuration saved authoritatively to PostgreSQL.",
+        text: "Business settings saved authoritatively to PostgreSQL.",
       });
       setIsDirty(false);
       setTimeout(() => setStatusMessage(null), 4000);
@@ -346,7 +337,7 @@ export default function AdminSettingsPage() {
             Business Settings &amp; Homepage CMS
           </h1>
           <p className="text-[13px] text-[#172B46]/70 mt-1">
-            Global corporate identity, contact parameters, Homepage Hero, and About Vantage Wealth content stored in PostgreSQL.
+            Global corporate identity, contact parameters, WhatsApp configuration, and About Vantage Wealth content stored in PostgreSQL.
           </p>
         </div>
 
@@ -381,232 +372,7 @@ export default function AdminSettingsPage() {
 
       {/* Settings Form */}
       <form id="settingsForm" onSubmit={handleSave} className="space-y-6">
-        {/* 1. HOMEPAGE HERO CMS SECTION */}
-        <div className="bg-[#FFFFFF] p-6 sm:p-7 rounded-sm border border-[#E5DFD5] shadow-2xs space-y-6">
-          <div className="border-b border-[#E5DFD5] pb-3 flex items-center justify-between">
-            <h2 className="text-sm font-sans font-bold text-[#172B46] flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#B08D57]" />
-              <span>Homepage Hero Section (CMS)</span>
-            </h2>
-            <span className="text-[11px] font-semibold text-[#B08D57] uppercase tracking-wider">
-              PostgreSQL Managed
-            </span>
-          </div>
-
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#172B46] mb-1">
-                Hero Main Heading *
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.heroHeading}
-                onChange={(e) => setFormData({ ...formData, heroHeading: e.target.value })}
-                placeholder="A Clearer Perspective on Your Wealth."
-                className="w-full px-3.5 py-2.5 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs font-medium text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#172B46] mb-1">
-                Hero Subheading / Tagline
-              </label>
-              <input
-                type="text"
-                value={formData.heroSubheading}
-                onChange={(e) => setFormData({ ...formData, heroSubheading: e.target.value })}
-                placeholder="Integrated financial solutions to help you grow, protect and preserve your wealth."
-                className="w-full px-3.5 py-2.5 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#172B46] mb-1">
-                Hero Narrative Paragraphs (Separate multiple paragraphs with blank lines)
-              </label>
-              <textarea
-                rows={4}
-                value={formData.heroNarrative}
-                onChange={(e) => setFormData({ ...formData, heroNarrative: e.target.value })}
-                placeholder="At Vantage Wealth, we bring together..."
-                className="w-full px-3.5 py-2.5 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm font-sans"
-              />
-            </div>
-
-            {/* Hero Image Controls & Live Preview */}
-            <div className="border-t border-[#E5DFD5] pt-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#172B46]">
-                  Hero Photograph &amp; Focal Point
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openMediaLibrary("hero")}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF8F5] border border-[#B08D57]/60 hover:bg-[#B08D57] hover:text-[#FFFFFF] text-[11px] font-semibold text-[#172B46] rounded-xs transition-colors cursor-pointer"
-                  >
-                    <ImageIcon className="w-3.5 h-3.5 text-[#B08D57] group-hover:text-[#FFFFFF]" />
-                    <span>Choose from Media Library</span>
-                  </button>
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#172B46] hover:bg-[#B08D57] text-[11px] font-semibold text-[#FFFFFF] rounded-xs transition-colors cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-[#C9A975]" />
-                    <span>{uploadingImage ? "Uploading..." : "Upload New Photo"}</span>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handleImageUpload(e, "hero")}
-                      className="hidden"
-                      disabled={uploadingImage}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-                {/* Image URL & Alt & Position inputs */}
-                <div className="sm:col-span-7 space-y-3.5">
-                  <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
-                      Image Path or URL *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.heroImageUrl}
-                      onChange={(e) => setFormData({ ...formData, heroImageUrl: e.target.value })}
-                      placeholder="/images/home/hero-advisory.png"
-                      className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs font-mono text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
-                        Focal Point Position
-                      </label>
-                      <select
-                        value={formData.heroImagePosition}
-                        onChange={(e) => setFormData({ ...formData, heroImagePosition: e.target.value })}
-                        className="w-full px-3 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
-                      >
-                        {POSITION_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
-                        Image Alt Description
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.heroImageAlt}
-                        onChange={(e) => setFormData({ ...formData, heroImageAlt: e.target.value })}
-                        placeholder="Vantage Wealth Senior Advisory Counsel"
-                        className="w-full px-3 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Preset quick button */}
-                  <div className="flex items-center gap-2 pt-1">
-                    <span className="text-[11px] text-[#172B46]/60">Quick Presets:</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          heroImageUrl: "/images/home/hero-advisory.png",
-                          heroImagePosition: "object-center",
-                        }))
-                      }
-                      className="text-[11px] px-2 py-0.5 bg-[#F7F5F0] border border-[#E5DFD5] hover:border-[#B08D57] rounded-xs cursor-pointer text-[#172B46]"
-                    >
-                      Default Advisory Counsel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          heroImageUrl: "/images/about/vantage-headquarters.png",
-                          heroImagePosition: "object-center",
-                        }))
-                      }
-                      className="text-[11px] px-2 py-0.5 bg-[#F7F5F0] border border-[#E5DFD5] hover:border-[#B08D57] rounded-xs cursor-pointer text-[#172B46]"
-                    >
-                      Office Headquarters
-                    </button>
-                  </div>
-                </div>
-
-                {/* Live Focal Point Preview Box */}
-                <div className="sm:col-span-5 space-y-1.5">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70">
-                    Live Hero Image Preview ({formData.heroImagePosition})
-                  </span>
-                  <div className="relative w-full h-44 rounded-sm overflow-hidden border-2 border-[#E5DFD5] bg-[#F7F5F0] shadow-inner">
-                    {formData.heroImageUrl ? (
-                      <Image
-                        src={formData.heroImageUrl}
-                        alt={formData.heroImageAlt || "Preview"}
-                        fill
-                        sizes="320px"
-                        className={`object-cover ${formData.heroImagePosition || "object-center"}`}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-xs text-[#172B46]/40">
-                        No image specified
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#F7F5F0]/60 via-transparent to-transparent pointer-events-none" />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Primary Call to Action Configuration */}
-            <div className="border-t border-[#E5DFD5] pt-5">
-              <span className="block text-xs font-bold uppercase tracking-wider text-[#172B46] mb-3">
-                Hero Primary Call-To-Action (CTA) Button
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
-                    Button Label
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.heroCtaText}
-                    onChange={(e) => setFormData({ ...formData, heroCtaText: e.target.value })}
-                    placeholder="Book a Consultation"
-                    className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#172B46]/70 mb-1">
-                    Button Target URL
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.heroCtaUrl}
-                    onChange={(e) => setFormData({ ...formData, heroCtaUrl: e.target.value })}
-                    placeholder="/consultation"
-                    className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs font-mono text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 1B. HOMEPAGE ABOUT VANTAGE WEALTH CMS SECTION */}
+        {/* 1. HOMEPAGE ABOUT VANTAGE WEALTH CMS SECTION */}
         <div className="bg-[#FFFFFF] p-6 sm:p-7 rounded-sm border border-[#E5DFD5] shadow-2xs space-y-6">
           <div className="border-b border-[#E5DFD5] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h2 className="text-sm font-sans font-bold text-[#172B46] flex items-center gap-2">
@@ -1475,7 +1241,7 @@ export default function AdminSettingsPage() {
             <div className="flex items-center justify-between pb-3 border-b border-[#E5DFD5]">
               <div>
                 <h3 className="text-base font-semibold text-[#172B46]">
-                  Select {mediaTarget === "about" ? "Homepage About Section" : "Homepage Hero"} Photograph from Media Library
+                  Select Homepage About Section Photograph from Media Library
                 </h3>
                 <p className="text-[11px] text-[#172B46]/60">
                   Select a curated asset or upload a new high-resolution photo.
@@ -1502,19 +1268,11 @@ export default function AdminSettingsPage() {
                     type="button"
                     onClick={() => {
                       setIsDirty(true);
-                      if (mediaTarget === "about") {
-                        setFormData((prev) => ({
-                          ...prev,
-                          aboutImageUrl: "/images/home/hero-advisory.png",
-                          aboutImageAlt: "Vantage Wealth Senior Advisory Counsel",
-                        }));
-                      } else {
-                        setFormData((prev) => ({
-                          ...prev,
-                          heroImageUrl: "/images/home/hero-advisory.png",
-                          heroImageAlt: "Vantage Wealth Senior Advisory Counsel",
-                        }));
-                      }
+                      setFormData((prev) => ({
+                        ...prev,
+                        aboutImageUrl: "/images/home/hero-advisory.png",
+                        aboutImageAlt: "Vantage Wealth Senior Advisory Counsel",
+                      }));
                       setShowMediaModal(false);
                     }}
                     className="group flex flex-col items-center p-2 rounded-sm border border-[#E5DFD5] hover:border-[#B08D57] transition-all text-left cursor-pointer"
@@ -1540,19 +1298,11 @@ export default function AdminSettingsPage() {
                     type="button"
                     onClick={() => {
                       setIsDirty(true);
-                      if (mediaTarget === "about") {
-                        setFormData((prev) => ({
-                          ...prev,
-                          aboutImageUrl: "/images/about/vantage-headquarters.png",
-                          aboutImageAlt: "Vantage Wealth Architectural Office",
-                        }));
-                      } else {
-                        setFormData((prev) => ({
-                          ...prev,
-                          heroImageUrl: "/images/about/vantage-headquarters.png",
-                          heroImageAlt: "Vantage Wealth Architectural Office",
-                        }));
-                      }
+                      setFormData((prev) => ({
+                        ...prev,
+                        aboutImageUrl: "/images/about/vantage-headquarters.png",
+                        aboutImageAlt: "Vantage Wealth Architectural Office",
+                      }));
                       setShowMediaModal(false);
                     }}
                     className="group flex flex-col items-center p-2 rounded-sm border border-[#E5DFD5] hover:border-[#B08D57] transition-all text-left cursor-pointer"
@@ -1581,19 +1331,11 @@ export default function AdminSettingsPage() {
                       type="button"
                       onClick={() => {
                         setIsDirty(true);
-                        if (mediaTarget === "about") {
-                          setFormData((prev) => ({
-                            ...prev,
-                            aboutImageUrl: item.url,
-                            aboutImageAlt: item.altText || item.originalName,
-                          }));
-                        } else {
-                          setFormData((prev) => ({
-                            ...prev,
-                            heroImageUrl: item.url,
-                            heroImageAlt: item.altText || item.originalName,
-                          }));
-                        }
+                        setFormData((prev) => ({
+                          ...prev,
+                          aboutImageUrl: item.url,
+                          aboutImageAlt: item.altText || item.originalName,
+                        }));
                         setShowMediaModal(false);
                       }}
                       className="group flex flex-col items-center p-2 rounded-sm border border-[#E5DFD5] hover:border-[#B08D57] transition-all text-left cursor-pointer"
