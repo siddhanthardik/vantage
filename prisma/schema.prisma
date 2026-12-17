@@ -289,6 +289,9 @@ model BusinessSettings {
   heroImagePosition String   @default("object-center")
   heroCtaText       String   @default("Book a Consultation")
   heroCtaUrl        String   @default("/consultation")
+  heroSliderEnabled  Boolean @default(true)
+  heroSliderAutoplay Boolean @default(true)
+  heroSliderDurationMs Int   @default(6000)
 
   // Homepage About Vantage Wealth CMS Configuration
   aboutEyebrow          String   @default("ABOUT VANTAGE WEALTH")
@@ -337,6 +340,33 @@ enum MemberStatus {
   DRAFT
   PUBLISHED
   ARCHIVED
+}
+
+model HeroSlide {
+  id                  String   @id @default(cuid())
+  eyebrow             String?
+  headline            String
+  description         String   @db.Text
+  desktopImage        String
+  mobileImage         String?
+  imageAlt            String?
+  primaryCtaEnabled   Boolean  @default(true)
+  primaryCtaLabel     String?
+  primaryCtaUrl       String?
+  primaryCtaStyle     String   @default("primary")
+  primaryCtaNewTab    Boolean  @default(false)
+  secondaryCtaEnabled Boolean  @default(false)
+  secondaryCtaLabel   String?
+  secondaryCtaUrl     String?
+  secondaryCtaStyle   String   @default("secondary")
+  secondaryCtaNewTab  Boolean  @default(false)
+  textAlignment       String   @default("left")
+  textPosition        String   @default("center")
+  overlayIntensity    String   @default("medium")
+  displayOrder        Int      @default(0)
+  isPublished         Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 }
 
 model TeamMember {

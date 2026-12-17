@@ -5,6 +5,11 @@ import { ArrowRight, Users, Clock, Award } from "lucide-react";
 import SectionKicker from "@/components/ui/SectionKicker";
 import PhilosophySection from "@/components/home/PhilosophySection";
 import PillarHeading from "@/components/home/PillarHeading";
+import HeroSlider from "@/components/home/HeroSlider";
+import {
+  getPublishedHeroSlides,
+  getHeroSliderSettings,
+} from "@/server/repositories/heroSlideRepository";
 import {
   getPublishedServicesByPillar,
   getBusinessSettings,
@@ -564,10 +569,34 @@ export default async function HomePage() {
       ? settings.philosophyPillars
       : DEFAULT_BUSINESS_SETTINGS.philosophyPillars || [];
 
+  let slides: Awaited<ReturnType<typeof getPublishedHeroSlides>> = [];
+  let sliderSettings = {
+    heroSliderEnabled: true,
+    heroSliderAutoplay: true,
+    heroSliderDurationMs: 6000,
+  };
+  try {
+    [slides, sliderSettings] = await Promise.all([
+      getPublishedHeroSlides(),
+      getHeroSliderSettings(),
+    ]);
+  } catch (err) {
+    console.error("Failed to fetch HeroSlider data:", err);
+  }
+
+  const useSlider = sliderSettings.heroSliderEnabled && slides.length > 0;
+
   return (
     <div className="relative bg-[#F7F5F0] overflow-x-hidden font-sans">
-      {/* SECTION 1 — HOME / HERO */}
-      <section className="relative w-full bg-[#F7F5F0] border-b border-[#E5DFD5] overflow-hidden min-h-[500px] lg:min-h-[580px] flex items-center">
+      {/* SECTION 1 — HOME / HERO (CMS SLIDER OR FALLBACK STATIC HERO) */}
+      {useSlider ? (
+        <HeroSlider
+          slides={slides}
+          autoplay={sliderSettings.heroSliderAutoplay}
+          durationMs={sliderSettings.heroSliderDurationMs}
+        />
+      ) : (
+        <section className="relative w-full bg-[#F7F5F0] border-b border-[#E5DFD5] overflow-hidden min-h-[500px] lg:min-h-[580px] flex items-center">
         <div className="hidden lg:block absolute inset-y-0 right-0 w-[55%] h-full pointer-events-none">
           <Image
             src={heroImageUrl}
@@ -640,6 +669,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* SECTION 2 — ABOUT VANTAGE WEALTH */}
       <section

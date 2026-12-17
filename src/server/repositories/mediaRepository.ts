@@ -147,7 +147,7 @@ export async function deleteMediaItem(id: string): Promise<boolean> {
     if (!existing) return false;
 
     // Safety check: Prevent deleting media actively referenced by existing pages
-    const [serviceRef, articleRef, teamRef, settingsRef, testimonialRef, galleryRef] =
+    const [serviceRef, articleRef, teamRef, settingsRef, testimonialRef, galleryRef, heroSlideRef] =
       await Promise.all([
         prisma.service.findFirst({
           where: {
@@ -184,6 +184,14 @@ export async function deleteMediaItem(id: string): Promise<boolean> {
         prisma.galleryImage.findFirst({
           where: { imageUrl: { contains: existing.filename } },
         }),
+        prisma.heroSlide.findFirst({
+          where: {
+            OR: [
+              { desktopImage: { contains: existing.filename } },
+              { mobileImage: { contains: existing.filename } },
+            ],
+          },
+        }),
       ]);
 
     if (
@@ -192,7 +200,8 @@ export async function deleteMediaItem(id: string): Promise<boolean> {
       teamRef ||
       settingsRef ||
       testimonialRef ||
-      galleryRef
+      galleryRef ||
+      heroSlideRef
     ) {
       const location = serviceRef
         ? `Service "${serviceRef.title}"`
@@ -204,7 +213,9 @@ export async function deleteMediaItem(id: string): Promise<boolean> {
               ? `Testimonial (${testimonialRef.clientName})`
               : galleryRef
                 ? `Gallery Image (${galleryRef.title || galleryRef.id})`
-                : "Homepage Settings (Hero / About)";
+                : heroSlideRef
+                  ? `Hero Slide "${heroSlideRef.headline}"`
+                  : "Homepage Settings (Hero / About)";
       throw new Error(
         `Cannot delete media asset "${existing.originalName}": It is actively referenced by ${location}. Please replace or remove the image in the editor before deleting it.`
       );

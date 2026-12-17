@@ -30,6 +30,7 @@ import {
   LifeBuoy,
   Quote,
   Images,
+  Layers,
 } from "lucide-react";
 
 interface AdminSessionInfo {
@@ -69,6 +70,12 @@ const navigationSections: NavSection[] = [
       { name: "Enquiries", href: "/admin/enquiries", icon: Inbox },
       { name: "Support Desk", href: "/admin/support", icon: LifeBuoy },
       { name: "Audit Logs", href: "/admin/audit-logs", icon: ShieldAlert },
+    ],
+  },
+  {
+    title: "HOMEPAGE",
+    items: [
+      { name: "Hero Slider", href: "/admin/homepage/hero-slider", icon: Layers },
     ],
   },
   {
@@ -125,6 +132,9 @@ function getBreadcrumb(pathname: string): { section: string; title: string } {
   }
   if (pathname.startsWith("/admin/gallery")) {
     return { section: "Workspace", title: "Interactive Gallery" };
+  }
+  if (pathname.startsWith("/admin/homepage/hero-slider")) {
+    return { section: "Homepage", title: "Hero Slider" };
   }
   if (pathname.startsWith("/admin/audit-logs")) {
     return { section: "Workspace", title: "Audit & Security Logs" };
