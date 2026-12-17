@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createConsultationEnquiry } from "@/server/repositories/enquiryRepository";
+import { getPublishedServices } from "@/server/repositories/serviceRepository";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
 import {
   sendConsultationNotificationToAdmin,
@@ -113,13 +114,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const publishedServices = await getPublishedServices();
+    const matchedService = publishedServices.find(
+      (s) => s.slug === serviceSlug?.trim()
+    );
+    if (!matchedService) {
+      return NextResponse.json(
+        { error: "Please select a valid published service." },
+        { status: 400 }
+      );
+    }
+
     // 5. Persistent Storage in Database / Store
     const savedConsultation = await createConsultationEnquiry(
       {
         fullName: fullName.trim(),
         email: email.trim().toLowerCase(),
         phone: phone.trim(),
-        serviceSlug: serviceSlug || "investment-advisory",
+        serviceSlug: matchedService.slug,
         preferredMode: preferredMode === "IN_PERSON" ? "IN_PERSON" : "ONLINE",
         preferredDate: preferredDate.trim(),
         preferredTime: preferredTime?.trim() || "Morning (10:00 AM - 1:00 PM)",

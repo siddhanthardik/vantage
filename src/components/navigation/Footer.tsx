@@ -43,12 +43,12 @@ export default function Footer({ services = [], settings }: FooterProps) {
           {/* Column 1: Stacked Logo & Brand Statement */}
           <div className="space-y-4">
             <Link href="/" className="inline-block">
-              <div className="relative w-44 h-20">
+              <div className="relative w-60 sm:w-64 h-24">
                 <Image
-                  src="/brand/logo/logo-stacked.png"
-                  alt="Vantage Wealth"
+                  src="/images/vantage-wealth-logo.webp"
+                  alt="Vantage Wealth — Protect, Perform, Preserve"
                   fill
-                  sizes="176px"
+                  sizes="(max-width: 640px) 240px, 256px"
                   className="object-contain object-left"
                 />
               </div>

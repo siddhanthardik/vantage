@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowRight, Users, Clock, Award } from "lucide-react";
 import SectionKicker from "@/components/ui/SectionKicker";
 import PhilosophySection from "@/components/home/PhilosophySection";
+import PillarHeading from "@/components/home/PillarHeading";
 import {
   getPublishedServicesByPillar,
   getBusinessSettings,
@@ -292,16 +293,11 @@ async function HomeServicesGrid() {
   }
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-14 sm:space-y-16">
       {/* 1. PROTECT */}
       {grouped.PROTECT.length > 0 && (
-        <div className="space-y-5">
-          <div className="flex items-center gap-4">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#B08D57] shrink-0">
-              Protect
-            </span>
-            <div className="h-[1px] bg-[#E5DFD5] flex-1" />
-          </div>
+        <div className="space-y-6 sm:space-y-7">
+          <PillarHeading pillar="PROTECT" />
 
           <div className="space-y-6">
             {grouped.PROTECT.map((service) => (
@@ -321,9 +317,6 @@ async function HomeServicesGrid() {
                 </div>
 
                 <div className="md:col-span-6 p-7 sm:p-10 flex flex-col justify-center space-y-4">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B08D57]">
-                    Protect
-                  </span>
                   <h3 className="text-[22px] sm:text-[26px] font-semibold text-[#172B46] group-hover:text-[#B08D57] transition-colors leading-snug">
                     {service.title}
                   </h3>
@@ -345,13 +338,8 @@ async function HomeServicesGrid() {
 
       {/* 2. PERFORM */}
       {grouped.PERFORM.length > 0 && (
-        <div className="space-y-5">
-          <div className="flex items-center gap-4">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#B08D57] shrink-0">
-              Perform
-            </span>
-            <div className="h-[1px] bg-[#E5DFD5] flex-1" />
-          </div>
+        <div className="space-y-6 sm:space-y-7">
+          <PillarHeading pillar="PERFORM" />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8">
             {grouped.PERFORM.map((service) => (
@@ -395,13 +383,8 @@ async function HomeServicesGrid() {
 
       {/* 3. PRESERVE */}
       {grouped.PRESERVE.length > 0 && (
-        <div className="space-y-5">
-          <div className="flex items-center gap-4">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#B08D57] shrink-0">
-              Preserve
-            </span>
-            <div className="h-[1px] bg-[#E5DFD5] flex-1" />
-          </div>
+        <div className="space-y-6 sm:space-y-7">
+          <PillarHeading pillar="PRESERVE" />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-8">
             {grouped.PRESERVE.map((service) => (
@@ -776,27 +759,10 @@ export default async function HomePage() {
       {/* SECTION 5 — OUR FINANCIAL SOLUTIONS */}
       <section
         id="solutions"
-        aria-labelledby="solutions-heading"
-        className="py-16 sm:py-20 bg-[#F7F5F0] border-b border-[#E5DFD5]"
+        aria-label="Financial Solutions by Pillar"
+        className="py-12 sm:py-16 lg:py-20 bg-[#F7F5F0] border-b border-[#E5DFD5]"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-3 mb-14">
-            <SectionKicker align="center" textColor="#B08D57">
-              OUR FINANCIAL SOLUTIONS
-            </SectionKicker>
-
-            <h2
-              id="solutions-heading"
-              className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.2]"
-            >
-              Solutions That Work Together.
-            </h2>
-
-            <p className="text-[16px] text-[#172B46]/80 font-normal max-w-2xl mx-auto leading-relaxed">
-              Explore our services through the three pillars of your financial well-being.
-            </p>
-          </div>
-
           <Suspense fallback={<HomeServicesFallback />}>
             <HomeServicesGrid />
           </Suspense>

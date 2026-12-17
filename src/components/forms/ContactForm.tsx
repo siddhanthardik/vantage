@@ -2,13 +2,20 @@
 
 import { useState } from "react";
 import { Mail, Phone, User, MessageSquare, Send, CheckCircle2, AlertCircle } from "lucide-react";
+import ServiceInterestSelect, {
+  type ServiceSelectOption,
+} from "@/components/forms/ServiceInterestSelect";
 
-export default function ContactForm() {
+interface ContactFormProps {
+  services?: ServiceSelectOption[];
+}
+
+export default function ContactForm({ services = [] }: ContactFormProps) {
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
     phone: "",
-    subject: "General Wealth Advisory",
+    serviceSlug: "",
     message: "",
     hp_field: "", // honeypot spam protection
   });
@@ -37,7 +44,14 @@ export default function ContactForm() {
       return;
     }
 
-    const submissionMessage = formData.message.trim() || `Inquiry regarding ${formData.subject}.`;
+    const selectedService = services.find((s) => s.slug === formData.serviceSlug);
+    if (!selectedService) {
+      setStatus({ type: "error", text: "Please select a service of interest." });
+      return;
+    }
+
+    const submissionMessage =
+      formData.message.trim() || `Inquiry regarding ${selectedService.title}.`;
 
     setLoading(true);
 
@@ -46,8 +60,13 @@ export default function ContactForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...formData,
+          fullName: formData.fullName,
+          email: formData.email,
+          phone: formData.phone,
+          serviceSlug: selectedService.slug,
+          subject: selectedService.title,
           message: submissionMessage,
+          hp_field: formData.hp_field,
         }),
       });
 
@@ -67,7 +86,7 @@ export default function ContactForm() {
         fullName: "",
         email: "",
         phone: "",
-        subject: "General Wealth Advisory",
+        serviceSlug: "",
         message: "",
         hp_field: "",
       });
@@ -170,24 +189,13 @@ export default function ContactForm() {
         </div>
 
         {/* Row 3: Service of Interest */}
-        <div>
-          <label className="block text-xs font-semibold text-[#172B46] mb-1.5">
-            Service of Interest
-          </label>
-          <select
-            value={formData.subject}
-            onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-            className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-md"
-          >
-            <option value="Investment Advisory">Investment Advisory</option>
-            <option value="Wealth Protection">Wealth Protection</option>
-            <option value="Retirement Planning">Retirement Planning</option>
-            <option value="Family Wealth & Legacy">Family Wealth & Legacy</option>
-            <option value="Tax Planning">Tax Planning</option>
-            <option value="Strategic Loans">Strategic Loans</option>
-            <option value="General Wealth Advisory">General Wealth Advisory</option>
-          </select>
-        </div>
+        <ServiceInterestSelect
+          services={services}
+          value={formData.serviceSlug}
+          onChange={(slug) => setFormData({ ...formData, serviceSlug: slug })}
+          required
+          variant="contact"
+        />
 
         {/* Row 4: Your Message (Optional) */}
         <div>

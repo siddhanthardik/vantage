@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createContactEnquiry } from "@/server/repositories/enquiryRepository";
+import { getPublishedServices } from "@/server/repositories/serviceRepository";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
 import {
   sendContactNotificationToAdmin,
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { fullName, email, phone, subject, message } = body;
+    const { fullName, email, phone, serviceSlug, subject, message } = body;
 
     // 4. Server-Side Validation
     if (!fullName || fullName.trim().length < 2) {
@@ -102,13 +103,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const publishedServices = await getPublishedServices();
+    const matchedService = publishedServices.find(
+      (s) => s.slug === serviceSlug?.trim()
+    );
+    if (!matchedService) {
+      return NextResponse.json(
+        { error: "Please select a valid published service." },
+        { status: 400 }
+      );
+    }
+
     // 5. Persistent Storage in Database / Store
     const savedEnquiry = await createContactEnquiry(
       {
         fullName: fullName.trim(),
         email: email.trim().toLowerCase(),
         phone: phone.trim(),
-        subject: subject?.trim() || "General Wealth Advisory Inquiry",
+        serviceSlug: matchedService.slug,
+        subject: matchedService.title || subject?.trim() || "General Wealth Advisory Inquiry",
         message: message.trim(),
       },
       ip

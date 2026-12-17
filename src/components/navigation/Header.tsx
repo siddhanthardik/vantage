@@ -39,23 +39,23 @@ export default function Header({ services = [] }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 w-full bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E5DFD5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-22 sm:h-24 lg:h-28 gap-2 sm:gap-3 xl:gap-4 min-w-0">
           {/* Exact Approved Vantage Wealth Logo */}
-          <Link href="/" className="flex items-center group py-2">
-            <div className="relative w-52 sm:w-60 h-10 sm:h-12">
+          <Link href="/" className="flex items-center group py-1 min-w-0 flex-1 max-w-[214px] sm:flex-none sm:max-w-none sm:shrink-0">
+            <div className="relative w-full h-[77px] sm:w-[262px] sm:h-[89px] lg:w-[310px] lg:h-[98px]">
               <Image
-                src="/brand/logo/logo-horizontal.png"
-                alt="Vantage Wealth"
+                src="/images/vantage-wealth-logo.webp"
+                alt="Vantage Wealth — Protect, Perform, Preserve"
                 fill
                 priority
-                sizes="(max-width: 640px) 208px, 240px"
+                sizes="(max-width: 640px) 214px, (max-width: 1024px) 262px, 310px"
                 className="object-contain object-left"
               />
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-7 text-xs xl:text-sm font-medium tracking-wide text-[#172B46] whitespace-nowrap">
+          <nav className="hidden lg:flex items-center gap-2.5 xl:gap-6 text-[11px] xl:text-sm font-medium tracking-wide text-[#172B46] whitespace-nowrap min-w-0">
             {/* Home Link with active gold indicator */}
             <Link
               href="/"
@@ -177,7 +177,7 @@ export default function Header({ services = [] }: HeaderProps) {
           <div className="hidden lg:flex items-center gap-4 shrink-0">
             <Link
               href="/consultation"
-              className="inline-flex items-center gap-2 border border-[#B08D57] bg-[#FFFFFF] hover:bg-[#B08D57] text-[#172B46] hover:text-[#FFFFFF] px-4 xl:px-5 py-2.5 rounded-md text-xs font-semibold tracking-wide transition-all duration-300 shadow-2xs group whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 xl:gap-2 border border-[#B08D57] bg-[#FFFFFF] hover:bg-[#B08D57] text-[#172B46] hover:text-[#FFFFFF] px-3 xl:px-5 py-2 xl:py-2.5 rounded-md text-[11px] xl:text-xs font-semibold tracking-wide transition-all duration-300 shadow-2xs group whitespace-nowrap"
             >
               <Calendar className="w-3.5 h-3.5 text-[#B08D57] group-hover:text-[#FFFFFF] transition-colors shrink-0" />
               <span>Book a Consultation</span>
@@ -185,7 +185,7 @@ export default function Header({ services = [] }: HeaderProps) {
           </div>
 
           {/* Mobile & Tablet Menu Button */}
-          <div className="lg:hidden flex items-center gap-2.5">
+          <div className="lg:hidden flex items-center gap-2.5 shrink-0">
             <Link
               href="/consultation"
               className="hidden sm:inline-flex items-center gap-1.5 border border-[#B08D57] bg-[#FFFFFF] hover:bg-[#B08D57] text-[#172B46] hover:text-[#FFFFFF] px-3.5 py-2 rounded-md text-xs font-semibold tracking-wide transition-all duration-300 whitespace-nowrap"

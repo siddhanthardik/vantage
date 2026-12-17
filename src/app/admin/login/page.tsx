@@ -57,13 +57,13 @@ export default function AdminLoginPage() {
           {/* Official Vantage Wealth Logo */}
           <div className="flex justify-center mb-8">
             <Link href="/" title="Vantage Wealth">
-              <div className="relative w-48 sm:w-52 h-10 sm:h-12">
+              <div className="relative w-56 sm:w-64 h-14 sm:h-16">
                 <Image
-                  src="/brand/logo/logo-horizontal.png"
-                  alt="Vantage Wealth"
+                  src="/images/vantage-wealth-logo.webp"
+                  alt="Vantage Wealth — Protect, Perform, Preserve"
                   fill
                   priority
-                  sizes="(max-width: 640px) 192px, 208px"
+                  sizes="(max-width: 640px) 224px, 256px"
                   className="object-contain"
                 />
               </div>

@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { connection } from "next/server";
+import { cacheTag } from "next/cache";
 import { ArticleItem, ArticleFormData, ArticleRevisionItem } from "@/types/article";
 import { prisma } from "@/lib/db/prisma";
 import { normalizePhotoUrl } from "@/lib/team/formatters";
@@ -99,11 +99,8 @@ function syncLocalArticlesCache(dbArticles: ArticleItem[]): void {
 }
 
 export async function getPublishedArticles(): Promise<ArticleItem[]> {
-  try {
-    await connection();
-  } catch {
-    // Graceful fallback when called in standalone scripts or test suites
-  }
+  "use cache";
+  cacheTag("published-articles");
   const now = new Date();
 
   if (prisma) {

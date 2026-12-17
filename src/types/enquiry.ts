@@ -23,6 +23,7 @@ export interface ContactFormData {
   fullName: string;
   email: string;
   phone: string;
+  serviceSlug?: string;
   subject: string;
   message: string;
   hp_field?: string; // honeypot

@@ -7,7 +7,10 @@ import { LinkedinIcon } from "@/components/ui/icons";
 import ContactForm from "@/components/forms/ContactForm";
 import SectionKicker from "@/components/ui/SectionKicker";
 import CtaBanner from "@/components/ui/CtaBanner";
-import { getBusinessSettings } from "@/server/repositories/serviceRepository";
+import {
+  getBusinessSettings,
+  getPublishedServices,
+} from "@/server/repositories/serviceRepository";
 
 export const metadata: Metadata = {
   title: "Contact Us | Vantage Wealth",
@@ -138,6 +141,21 @@ function ContactDetailsFallback() {
   );
 }
 
+async function ContactFormBlock() {
+  let serviceOptions: Array<{ slug: string; title: string }> = [];
+  try {
+    const dbServices = await getPublishedServices();
+    serviceOptions = dbServices.map((s) => ({
+      slug: s.slug,
+      title: s.title,
+    }));
+  } catch (err) {
+    console.error("Database connection failure loading published services for contact form:", err);
+  }
+
+  return <ContactForm services={serviceOptions} />;
+}
+
 export default function ContactPage() {
   return (
     <div className="relative bg-[#FFFFFF]">
@@ -201,7 +219,9 @@ export default function ContactPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Left Column: Get in Touch Form (7 Cols) */}
             <div className="lg:col-span-7">
-              <ContactForm />
+              <Suspense fallback={<div className="h-[460px] bg-[#FAF8F5] rounded-xl border border-[#E5DFD5] animate-pulse" />}>
+                <ContactFormBlock />
+              </Suspense>
             </div>
 
             {/* Right Column: Contact Details, Hours, Social (5 Cols) */}

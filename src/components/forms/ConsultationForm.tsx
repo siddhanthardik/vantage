@@ -2,14 +2,12 @@
 
 import { useState } from "react";
 import { Calendar, Clock, Video, Building2, User, Mail, Phone, MessageSquare, Send, CheckCircle2, AlertCircle, Shield } from "lucide-react";
-
-interface ServiceOption {
-  slug: string;
-  title: string;
-}
+import ServiceInterestSelect, {
+  type ServiceSelectOption,
+} from "@/components/forms/ServiceInterestSelect";
 
 interface ConsultationFormProps {
-  services: ServiceOption[];
+  services: ServiceSelectOption[];
   defaultServiceSlug?: string;
   officeLocation?: string;
 }
@@ -20,11 +18,16 @@ export default function ConsultationForm({
   officeLocation = "Gurugram, India",
 }: ConsultationFormProps) {
   const officeCity = officeLocation.split(",")[0]?.trim() || "Gurugram";
+  const validDefaultSlug =
+    defaultServiceSlug && services.some((s) => s.slug === defaultServiceSlug)
+      ? defaultServiceSlug
+      : "";
+
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
     phone: "",
-    serviceSlug: defaultServiceSlug || (services[0]?.slug ?? "investment-solutions"),
+    serviceSlug: validDefaultSlug,
     preferredMode: "ONLINE", // 'ONLINE' | 'IN_PERSON'
     preferredDate: "",
     preferredTime: "Morning (10:00 AM - 1:00 PM)",
@@ -53,6 +56,11 @@ export default function ConsultationForm({
 
     if (!formData.phone.trim() || formData.phone.trim().length < 7) {
       setStatus({ type: "error", text: "Please provide a valid contact phone number." });
+      return;
+    }
+
+    if (!formData.serviceSlug || !services.some((s) => s.slug === formData.serviceSlug)) {
+      setStatus({ type: "error", text: "Please select a service of interest." });
       return;
     }
 
@@ -88,7 +96,7 @@ export default function ConsultationForm({
         fullName: "",
         email: "",
         phone: "",
-        serviceSlug: services[0]?.slug ?? "investment-advisory",
+        serviceSlug: "",
         preferredMode: "ONLINE",
         preferredDate: "",
         preferredTime: "Morning (10:00 AM - 1:00 PM)",
@@ -205,23 +213,13 @@ export default function ConsultationForm({
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#172B46]">
-              Service of Interest *
-            </label>
-            <select
-              value={formData.serviceSlug}
-              onChange={(e) => setFormData({ ...formData, serviceSlug: e.target.value })}
-              className="w-full px-4 py-3 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-sm text-[#172B46] focus:outline-none focus:border-[#B08D57] focus:bg-[#FFFFFF] rounded-sm transition-colors cursor-pointer"
-            >
-              {services.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.title}
-                </option>
-              ))}
-              <option value="general-consultation">Comprehensive Wealth Portfolio Review</option>
-            </select>
-          </div>
+          <ServiceInterestSelect
+            services={services}
+            value={formData.serviceSlug}
+            onChange={(slug) => setFormData({ ...formData, serviceSlug: slug })}
+            required
+            variant="consultation"
+          />
         </div>
 
         {/* Consultation Mode Selection */}

@@ -17,12 +17,12 @@ export const metadata = {
 function AdminLoadingFallback() {
   return (
     <div className="min-h-screen bg-[#F0EDE6] flex flex-col items-center justify-center p-6 text-center">
-      <div className="w-12 h-12 relative mb-4 opacity-80 animate-pulse">
+      <div className="w-28 h-12 relative mb-4 opacity-80 animate-pulse">
         <Image
-          src="/brand/logo/logo-stacked.png"
-          alt="Vantage Wealth"
+          src="/images/vantage-wealth-logo.webp"
+          alt="Vantage Wealth — Protect, Perform, Preserve"
           fill
-          sizes="48px"
+          sizes="112px"
           className="object-contain"
           priority
         />

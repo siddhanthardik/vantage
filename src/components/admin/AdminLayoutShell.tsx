@@ -225,13 +225,13 @@ export default function AdminLayoutShell({
             className="block bg-[#FFFFFF] px-3 py-2 rounded-sm border border-[#B08D57]/30 hover:border-[#B08D57] transition-colors shadow-2xs group"
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="relative w-32 h-6 sm:h-7">
+              <div className="relative w-36 h-9">
                 <Image
-                  src="/brand/logo/logo-horizontal.png"
-                  alt="Vantage Wealth"
+                  src="/images/vantage-wealth-logo.webp"
+                  alt="Vantage Wealth — Protect, Perform, Preserve"
                   fill
                   priority
-                  sizes="128px"
+                  sizes="144px"
                   className="object-contain object-left"
                 />
               </div>
@@ -289,12 +289,12 @@ export default function AdminLayoutShell({
             {/* Drawer Header */}
             <div className="p-3.5 border-b border-[#F7F5F0]/10 flex items-center justify-between shrink-0">
               <div className="bg-[#FFFFFF] px-3 py-2 rounded-sm border border-[#B08D57]/30 flex-1 mr-2">
-                <div className="relative w-28 h-6">
+                <div className="relative w-32 h-8">
                   <Image
-                    src="/brand/logo/logo-horizontal.png"
-                    alt="Vantage Wealth"
+                    src="/images/vantage-wealth-logo.webp"
+                    alt="Vantage Wealth — Protect, Perform, Preserve"
                     fill
-                    sizes="112px"
+                    sizes="128px"
                     className="object-contain object-left"
                   />
                 </div>

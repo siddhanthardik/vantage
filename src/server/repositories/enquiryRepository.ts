@@ -51,6 +51,7 @@ export async function createContactEnquiry(
           fullName: data.fullName.trim(),
           email: data.email.trim().toLowerCase(),
           phone: data.phone.trim(),
+          serviceSlug: data.serviceSlug?.trim() || null,
           subject: data.subject.trim(),
           message: data.message.trim(),
           status: "NEW",

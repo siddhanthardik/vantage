@@ -536,7 +536,7 @@ export default async function AboutPage() {
           </nav>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-            <div className="lg:col-span-6 space-y-4 sm:space-y-5">
+            <div className="lg:col-span-6 min-w-0 space-y-4 sm:space-y-5">
               <h1 className="text-[32px] sm:text-[42px] lg:text-[48px] font-semibold text-[#172B46] tracking-tight leading-[1.14]">
                 {aboutPage.section1Heading}
               </h1>
@@ -580,7 +580,7 @@ export default async function AboutPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 min-w-0">
               <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[440px] rounded-sm overflow-hidden shadow-lg border border-[#E5DFD5] bg-[#FFFFFF]">
                 <Image
                   src={aboutImageUrl}
@@ -643,7 +643,7 @@ export default async function AboutPage() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-            <div className="lg:col-span-5 order-2 lg:order-1">
+            <div className="lg:col-span-5 min-w-0 order-2 lg:order-1">
               <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[400px] rounded-sm overflow-hidden border border-[#E5DFD5] bg-[#FFFFFF] shadow-sm">
                 <Image
                   src="/images/home/hero-advisory.png"
@@ -655,7 +655,7 @@ export default async function AboutPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 order-1 lg:order-2 space-y-4 sm:space-y-5">
+            <div className="lg:col-span-7 min-w-0 order-1 lg:order-2 space-y-4 sm:space-y-5">
               <h2 className="text-[26px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.2]">
                 {aboutPage.section3Heading}
               </h2>
