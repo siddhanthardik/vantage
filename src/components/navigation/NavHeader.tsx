@@ -31,7 +31,7 @@ export function NavHeaderFallback() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-xs xl:text-sm font-medium tracking-wide text-[#172B46] whitespace-nowrap">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-7 text-xs xl:text-sm font-medium tracking-wide text-[#172B46] whitespace-nowrap">
             <Link
               href="/"
               className="relative py-2 transition-colors hover:text-[#B08D57] text-[#172B46]/85"
@@ -54,6 +54,20 @@ export function NavHeaderFallback() {
                 Our Services <ChevronDown className="w-3.5 h-3.5 text-[#172B46]/60" />
               </Link>
             </div>
+
+            <Link
+              href="/testimonials"
+              className="relative py-2 transition-colors hover:text-[#B08D57] text-[#172B46]/85"
+            >
+              Testimonials
+            </Link>
+
+            <Link
+              href="/gallery"
+              className="relative py-2 transition-colors hover:text-[#B08D57] text-[#172B46]/85"
+            >
+              Gallery
+            </Link>
 
             <Link
               href="/insights"

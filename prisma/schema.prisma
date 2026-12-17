@@ -328,6 +328,7 @@ model BusinessSettings {
 
 enum MemberRole {
   FOUNDER
+  CO_FOUNDER
   TEAM
   MENTOR
 }
@@ -688,4 +689,52 @@ model SupportCaseEvent {
   @@index([caseId, createdAt])
   @@index([adminUserId])
   @@map("support_case_events")
+}
+
+model Testimonial {
+  id              String   @id @default(cuid())
+  clientName      String
+  designation     String?
+  content         String   @db.Text
+  rating          Int      @default(5)
+  image           String?
+  category        String?
+  testimonialDate String?
+  isFeatured      Boolean  @default(false)
+  isPublished     Boolean  @default(false)
+  displayOrder    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([isPublished, displayOrder])
+}
+
+model GalleryCategory {
+  id           String         @id @default(cuid())
+  name         String
+  slug         String         @unique
+  description  String?        @db.Text
+  displayOrder Int            @default(0)
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  images       GalleryImage[]
+
+  @@index([isActive, displayOrder])
+}
+
+model GalleryImage {
+  id           String            @id @default(cuid())
+  title        String?
+  description  String?           @db.Text
+  altText      String?
+  imageUrl     String
+  isFeatured   Boolean           @default(false)
+  isPublished  Boolean           @default(false)
+  displayOrder Int               @default(0)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  categories   GalleryCategory[]
+
+  @@index([isPublished, displayOrder])
 }

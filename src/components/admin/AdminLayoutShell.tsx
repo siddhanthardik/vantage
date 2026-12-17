@@ -28,6 +28,8 @@ import {
   Palette,
   BarChart3,
   LifeBuoy,
+  Quote,
+  Images,
 } from "lucide-react";
 
 interface AdminSessionInfo {
@@ -60,6 +62,8 @@ const navigationSections: NavSection[] = [
       { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
       { name: "Services", href: "/admin/services", icon: Briefcase },
       { name: "Articles & Blog", href: "/admin/articles", icon: FileText },
+      { name: "Testimonials", href: "/admin/testimonials", icon: Quote },
+      { name: "Gallery", href: "/admin/gallery", icon: Images },
       { name: "Team & Founder", href: "/admin/team", icon: Users },
       { name: "Media Library", href: "/admin/media", icon: ImageIcon },
       { name: "Enquiries", href: "/admin/enquiries", icon: Inbox },
@@ -115,6 +119,12 @@ function getBreadcrumb(pathname: string): { section: string; title: string } {
   }
   if (pathname.startsWith("/admin/support")) {
     return { section: "Workspace", title: "Support Case Management" };
+  }
+  if (pathname.startsWith("/admin/testimonials")) {
+    return { section: "Workspace", title: "Client Testimonials" };
+  }
+  if (pathname.startsWith("/admin/gallery")) {
+    return { section: "Workspace", title: "Interactive Gallery" };
   }
   if (pathname.startsWith("/admin/audit-logs")) {
     return { section: "Workspace", title: "Audit & Security Logs" };

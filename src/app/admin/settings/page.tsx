@@ -77,7 +77,7 @@ export default function AdminSettingsPage() {
     howWeWorkSteps: [],
     aboutPageData: {
       section1Heading: "About Vantage Wealth",
-      section1Subheading: "Your Trusted Partner in Financial Well-being",
+      section1Subheading: "Integrated Financial Solutions. Thoughtful Wealth Decisions.",
       section1Body: "",
       section2Heading: "Who We Serve",
       section2Subheading:

@@ -96,7 +96,7 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettingsData = {
   aboutPublished: true,
   aboutPageData: {
     section1Heading: "About Vantage Wealth",
-    section1Subheading: "Your Trusted Partner in Financial Well-being",
+    section1Subheading: "Integrated Financial Solutions. Thoughtful Wealth Decisions.",
     section1Body:
       "Born from a personal investing journey and backed by decades of financial leadership experience, Vantage Wealth was founded on a simple belief: financial well-being requires more than choosing the right investments. It calls for clarity, discipline and a connected approach to financial decisions.\n\nGuided by our philosophy of Protect. Perform. Preserve., we bring together investment solutions, risk protection, strategic financing, tax planning support and retirement solutions to help individuals and families build a stronger financial future.",
     section2Heading: "Who We Serve",

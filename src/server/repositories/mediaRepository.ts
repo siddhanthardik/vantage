@@ -147,46 +147,64 @@ export async function deleteMediaItem(id: string): Promise<boolean> {
     if (!existing) return false;
 
     // Safety check: Prevent deleting media actively referenced by existing pages
-    const [serviceRef, articleRef, teamRef, settingsRef] = await Promise.all([
-      prisma.service.findFirst({
-        where: {
-          OR: [
-            { thumbnailImage: { contains: existing.filename } },
-            { heroImage: { contains: existing.filename } },
-            { ogImage: { contains: existing.filename } },
-          ],
-        },
-      }),
-      prisma.article.findFirst({
-        where: {
-          OR: [
-            { coverImage: { contains: existing.filename } },
-            { ogImage: { contains: existing.filename } },
-            { content: { contains: existing.filename } },
-          ],
-        },
-      }),
-      prisma.teamMember.findFirst({
-        where: { photoUrl: { contains: existing.filename } },
-      }),
-      prisma.businessSettings.findFirst({
-        where: {
-          OR: [
-            { heroImageUrl: { contains: existing.filename } },
-            { aboutImageUrl: { contains: existing.filename } },
-          ],
-        },
-      }),
-    ]);
+    const [serviceRef, articleRef, teamRef, settingsRef, testimonialRef, galleryRef] =
+      await Promise.all([
+        prisma.service.findFirst({
+          where: {
+            OR: [
+              { thumbnailImage: { contains: existing.filename } },
+              { heroImage: { contains: existing.filename } },
+              { ogImage: { contains: existing.filename } },
+            ],
+          },
+        }),
+        prisma.article.findFirst({
+          where: {
+            OR: [
+              { coverImage: { contains: existing.filename } },
+              { ogImage: { contains: existing.filename } },
+              { content: { contains: existing.filename } },
+            ],
+          },
+        }),
+        prisma.teamMember.findFirst({
+          where: { photoUrl: { contains: existing.filename } },
+        }),
+        prisma.businessSettings.findFirst({
+          where: {
+            OR: [
+              { heroImageUrl: { contains: existing.filename } },
+              { aboutImageUrl: { contains: existing.filename } },
+            ],
+          },
+        }),
+        prisma.testimonial.findFirst({
+          where: { image: { contains: existing.filename } },
+        }),
+        prisma.galleryImage.findFirst({
+          where: { imageUrl: { contains: existing.filename } },
+        }),
+      ]);
 
-    if (serviceRef || articleRef || teamRef || settingsRef) {
+    if (
+      serviceRef ||
+      articleRef ||
+      teamRef ||
+      settingsRef ||
+      testimonialRef ||
+      galleryRef
+    ) {
       const location = serviceRef
         ? `Service "${serviceRef.title}"`
         : articleRef
-        ? `Article "${articleRef.title}"`
-        : teamRef
-        ? `Team Member "${teamRef.name}"`
-        : "Homepage Settings (Hero / About)";
+          ? `Article "${articleRef.title}"`
+          : teamRef
+            ? `Team Member "${teamRef.name}"`
+            : testimonialRef
+              ? `Testimonial (${testimonialRef.clientName})`
+              : galleryRef
+                ? `Gallery Image (${galleryRef.title || galleryRef.id})`
+                : "Homepage Settings (Hero / About)";
       throw new Error(
         `Cannot delete media asset "${existing.originalName}": It is actively referenced by ${location}. Please replace or remove the image in the editor before deleting it.`
       );

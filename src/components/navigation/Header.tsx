@@ -31,6 +31,8 @@ export default function Header({ services = [] }: HeaderProps) {
   const isHome = pathname === "/";
   const isAbout = pathname === "/about";
   const isServices = pathname.startsWith("/services");
+  const isTestimonials = pathname.startsWith("/testimonials");
+  const isGallery = pathname.startsWith("/gallery");
   const isInsights = pathname === "/insights";
   const isContact = pathname === "/contact";
 
@@ -53,7 +55,7 @@ export default function Header({ services = [] }: HeaderProps) {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-xs xl:text-sm font-medium tracking-wide text-[#172B46] whitespace-nowrap">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-7 text-xs xl:text-sm font-medium tracking-wide text-[#172B46] whitespace-nowrap">
             {/* Home Link with active gold indicator */}
             <Link
               href="/"
@@ -99,9 +101,6 @@ export default function Header({ services = [] }: HeaderProps) {
 
               {servicesDropdownOpen && (
                 <div className="absolute top-full left-0 w-72 bg-[#FFFFFF] shadow-xl border border-[#E5DFD5] rounded-sm py-2 z-50 animate-in fade-in duration-150">
-                  <div className="px-4 py-2 border-b border-[#E5DFD5]/60 text-[10px] uppercase font-bold tracking-widest text-[#B08D57]">
-                    Advisory Services ({displayServices.length})
-                  </div>
                   <div className="max-h-80 overflow-y-auto divide-y divide-[#E5DFD5]/30">
                     {displayServices.map((item) => (
                       <Link
@@ -124,6 +123,30 @@ export default function Header({ services = [] }: HeaderProps) {
                 </div>
               )}
             </div>
+
+            <Link
+              href="/testimonials"
+              className={`relative py-2 transition-colors hover:text-[#B08D57] ${
+                isTestimonials ? "text-[#172B46] font-semibold" : "text-[#172B46]/85"
+              }`}
+            >
+              Testimonials
+              {isTestimonials && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#B08D57]" />
+              )}
+            </Link>
+
+            <Link
+              href="/gallery"
+              className={`relative py-2 transition-colors hover:text-[#B08D57] ${
+                isGallery ? "text-[#172B46] font-semibold" : "text-[#172B46]/85"
+              }`}
+            >
+              Gallery
+              {isGallery && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#B08D57]" />
+              )}
+            </Link>
 
             <Link
               href="/insights"
@@ -216,6 +239,22 @@ export default function Header({ services = [] }: HeaderProps) {
               ))}
             </div>
           </div>
+
+          <Link
+            href="/testimonials"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block text-sm font-medium text-[#172B46] hover:text-[#B08D57]"
+          >
+            Testimonials
+          </Link>
+
+          <Link
+            href="/gallery"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block text-sm font-medium text-[#172B46] hover:text-[#B08D57]"
+          >
+            Gallery
+          </Link>
 
           <Link
             href="/insights"

@@ -382,9 +382,10 @@ export default function TeamMemberEditor({
                     onChange={(e) => setFormData({ ...formData, roleType: e.target.value as MemberRole })}
                     className="w-full px-3.5 py-2 bg-[#F7F5F0]/60 border border-[#E5DFD5] text-xs text-[#172B46] focus:outline-none focus:border-[#B08D57] rounded-sm cursor-pointer disabled:opacity-75"
                   >
-                    <option value="TEAM">Advisory / Leadership Team Member</option>
-                    <option value="MENTOR">Mentor Profile</option>
-                    <option value="FOUNDER">Founder Profile</option>
+                    <option value="FOUNDER">Founder</option>
+                    <option value="CO_FOUNDER">Co-founder</option>
+                    <option value="TEAM">Leadership Team</option>
+                    <option value="MENTOR">Mentor</option>
                   </select>
                 </div>
               </div>

@@ -1,4 +1,4 @@
-export type MemberRole = "FOUNDER" | "TEAM" | "MENTOR";
+export type MemberRole = "FOUNDER" | "CO_FOUNDER" | "TEAM" | "MENTOR";
 export type MemberStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
 export interface TeamMemberItem {

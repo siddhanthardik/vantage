@@ -170,6 +170,32 @@ export async function getPublishedTeamMembers(): Promise<TeamMemberItem[]> {
 }
 
 /**
+ * Fetch Published Co-founders ordered by display order.
+ * Authoritative PostgreSQL query with no hardcoded runtime JSON fallback.
+ */
+export async function getPublishedCoFounders(): Promise<TeamMemberItem[]> {
+  "use cache";
+  cacheTag("team-members", "team");
+
+  if (!prisma) {
+    throw new Error("Database client unavailable: cannot query published co-founders without PostgreSQL connection.");
+  }
+
+  const dbCoFounders = await prisma.teamMember.findMany({
+    where: { roleType: "CO_FOUNDER", status: "PUBLISHED" },
+    orderBy: { displayOrder: "asc" },
+  });
+
+  return dbCoFounders.map((m: any) => ({
+    ...m,
+    photoUrl: normalizePhotoUrl(m.photoUrl),
+    experienceYears: m.experienceYears ? formatExperience(m.experienceYears) : null,
+    createdAt: m.createdAt.toISOString(),
+    updatedAt: m.updatedAt.toISOString(),
+  })) as unknown as TeamMemberItem[];
+}
+
+/**
  * Fetch Published Mentors ordered by display order.
  * Authoritative PostgreSQL query with no hardcoded runtime JSON fallback.
  */

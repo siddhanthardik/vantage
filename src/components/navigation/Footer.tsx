@@ -75,11 +75,6 @@ export default function Footer({ services = [], settings }: FooterProps) {
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="hover:text-[#B08D57] transition-colors">
-                  Our Services
-                </Link>
-              </li>
-              <li>
                 <Link href="/insights" className="hover:text-[#B08D57] transition-colors">
                   Insights
                 </Link>
@@ -89,13 +84,23 @@ export default function Footer({ services = [], settings }: FooterProps) {
                   Contact
                 </Link>
               </li>
+              <li>
+                <Link href="/testimonials" className="hover:text-[#B08D57] transition-colors">
+                  Testimonials
+                </Link>
+              </li>
+              <li>
+                <Link href="/gallery" className="hover:text-[#B08D57] transition-colors">
+                  Gallery
+                </Link>
+              </li>
             </ul>
           </div>
 
-          {/* Column 3: Our Solutions */}
+          {/* Column 3: Our Services */}
           <div className="space-y-4 lg:pl-10">
             <h4 className="text-[18px] font-semibold text-[#172B46]">
-              Our Solutions
+              Our Services
             </h4>
             <ul className="space-y-2.5 text-[14px] text-[#172B46]/80 font-normal">
               <li>

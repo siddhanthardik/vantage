@@ -51,7 +51,7 @@ export default function AdminTeamListPage() {
 
   const founder = members.find((m) => m.roleType === "FOUNDER") || members[0];
   const teamMembers = members.filter(
-    (m) => m.roleType === "TEAM" || m.roleType === "MENTOR"
+    (m) => m.roleType === "CO_FOUNDER" || m.roleType === "TEAM" || m.roleType === "MENTOR"
   );
 
   const handleToggleStatus = async (member: TeamMemberItem) => {
@@ -119,7 +119,7 @@ export default function AdminTeamListPage() {
 
       setMembers((prev) => {
         const nonTeam = prev.filter(
-          (m) => m.roleType !== "TEAM" && m.roleType !== "MENTOR"
+          (m) => m.roleType !== "CO_FOUNDER" && m.roleType !== "TEAM" && m.roleType !== "MENTOR"
         );
         return [...nonTeam, ...newTeam];
       });
@@ -406,9 +406,16 @@ export default function AdminTeamListPage() {
                         </div>
                       </td>
 
-                      {/* Designation */}
-                      <td className="py-3 px-4 font-medium text-[#172B46]">
-                        {member.designation}
+                      {/* Designation & Classification */}
+                      <td className="py-3 px-4">
+                        <div className="font-medium text-[#172B46]">{member.designation}</div>
+                        <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-sm bg-[#F7F5F0] text-[#B08D57] border border-[#E5DFD5]">
+                          {member.roleType === "CO_FOUNDER"
+                            ? "Co-founder"
+                            : member.roleType === "MENTOR"
+                              ? "Mentor"
+                              : "Leadership Team"}
+                        </span>
                       </td>
 
                       {/* Experience & Credentials */}
