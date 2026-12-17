@@ -14,8 +14,10 @@ import {
   getPublishedTeamMembers,
   formatExperience,
 } from "@/server/repositories/teamRepository";
+import { getPublishedArticles } from "@/server/repositories/articleRepository";
 import { ServiceItem, BusinessSettingsData } from "@/types/service";
 import { TeamMemberItem } from "@/types/team";
+import { ArticleItem } from "@/types/article";
 
 function getServiceCardImage(service: ServiceItem): string {
   return (
@@ -579,24 +581,6 @@ export default async function HomePage() {
       ? settings.philosophyPillars
       : DEFAULT_BUSINESS_SETTINGS.philosophyPillars || [];
 
-  // Section 6: How We Work
-  const howWeWorkEyebrow =
-    settings.howWeWorkEyebrow ||
-    DEFAULT_BUSINESS_SETTINGS.howWeWorkEyebrow ||
-    "HOW WE WORK";
-  const howWeWorkHeading =
-    settings.howWeWorkHeading ||
-    DEFAULT_BUSINESS_SETTINGS.howWeWorkHeading ||
-    "A Considered Process Around Your Goals.";
-  const howWeWorkSubheading =
-    settings.howWeWorkSubheading ||
-    DEFAULT_BUSINESS_SETTINGS.howWeWorkSubheading ||
-    "";
-  const howWeWorkSteps =
-    settings.howWeWorkSteps && settings.howWeWorkSteps.length > 0
-      ? settings.howWeWorkSteps
-      : DEFAULT_BUSINESS_SETTINGS.howWeWorkSteps || [];
-
   return (
     <div className="relative bg-[#F7F5F0] overflow-x-hidden font-sans">
       {/* SECTION 1 — HOME / HERO */}
@@ -819,64 +803,145 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 6 — HOW WE WORK */}
+      {/* SECTION 6 — LATEST INSIGHTS */}
       <section
-        id="how-we-work"
-        aria-labelledby="how-we-work-heading"
+        id="latest-insights"
+        aria-labelledby="latest-insights-heading"
         className="py-16 sm:py-20 bg-[#FFFFFF] border-b border-[#E5DFD5]"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="max-w-2xl space-y-3">
-            <SectionKicker linePosition="left" textColor="#B08D57">
-              {howWeWorkEyebrow}
-            </SectionKicker>
-
-            <h2
-              id="how-we-work-heading"
-              className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.2]"
-            >
-              {howWeWorkHeading}
-            </h2>
-
-            {howWeWorkSubheading && (
-              <p className="text-[15px] sm:text-[16px] text-[#172B46]/80 font-normal leading-relaxed">
-                {howWeWorkSubheading}
-              </p>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {howWeWorkSteps.map((stage, idx) => (
-              <div
-                key={idx}
-                className="border-t-2 border-[#B08D57] pt-5 space-y-3"
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="max-w-2xl space-y-2.5">
+              <h2
+                id="latest-insights-heading"
+                className="text-[28px] sm:text-[32px] lg:text-[34px] font-semibold text-[#172B46] tracking-tight leading-[1.2]"
               >
-                <div className="flex items-baseline justify-between">
-                  <span className="text-2xl font-semibold text-[#B08D57] tracking-tight">
-                    {stage.step}
-                  </span>
-                </div>
-                <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-[#172B46]">
-                  {stage.title}
-                </h3>
-                <p className="text-[14px] sm:text-[15px] text-[#172B46]/75 font-normal leading-relaxed">
-                  {stage.description}
-                </p>
-              </div>
-            ))}
-          </div>
+                Latest Insights
+              </h2>
+              <p className="text-[15px] sm:text-[16px] text-[#172B46]/80 font-normal leading-relaxed">
+                Perspectives and practical insights to help you make informed financial decisions.
+              </p>
+            </div>
 
-          <div className="pt-2">
             <Link
-              href="/consultation"
-              className="inline-flex items-center gap-2 bg-[#172B46] hover:bg-[#B08D57] text-[#FFFFFF] px-7 py-3.5 rounded-sm text-xs font-bold uppercase tracking-wider transition-all duration-300 shadow-sm group"
+              href="/insights"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#172B46] hover:text-[#B08D57] transition-colors group shrink-0"
             >
-              <span>Book a Consultation</span>
-              <ArrowRight className="w-4 h-4 text-[#C9A975] group-hover:translate-x-1 transition-transform" />
+              <span>View All Insights</span>
+              <ArrowRight className="w-4 h-4 text-[#B08D57] group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
+
+          <Suspense fallback={<HomeInsightsFallback />}>
+            <HomeInsightsGrid />
+          </Suspense>
         </div>
       </section>
+    </div>
+  );
+}
+
+async function HomeInsightsGrid() {
+  let articles: ArticleItem[] = [];
+
+  try {
+    articles = (await getPublishedArticles()).slice(0, 3);
+  } catch (err) {
+    console.error("Failed to load latest insights for homepage:", err);
+  }
+
+  if (articles.length === 0) {
+    return (
+      <div className="bg-[#F7F5F0]/60 border border-[#E5DFD5] rounded-sm px-6 py-10 text-center max-w-xl mx-auto">
+        <p className="text-sm font-medium text-[#172B46]">
+          Insights articles will appear here once published.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+      {articles.map((article) => {
+        const formattedDate = article.publishedAt
+          ? new Date(article.publishedAt).toLocaleDateString("en-IN", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })
+          : "";
+
+        return (
+          <article
+            key={article.id}
+            className="group bg-[#F7F5F0]/45 border border-[#E5DFD5] rounded-sm overflow-hidden flex flex-col h-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-[#B08D57]/70"
+          >
+            <Link
+              href={`/insights/${article.slug}`}
+              className="relative w-full aspect-[16/10] bg-[#F7F5F0] overflow-hidden shrink-0 block"
+            >
+              <Image
+                src={article.coverImage || "/images/insights/article-1.png"}
+                alt={article.title}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            </Link>
+
+            <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B08D57]">
+                    {article.category}
+                  </span>
+                  {formattedDate && (
+                    <time
+                      dateTime={article.publishedAt}
+                      className="text-[#172B46]/60 font-medium"
+                    >
+                      {formattedDate}
+                    </time>
+                  )}
+                </div>
+
+                <h3 className="text-[18px] sm:text-[19px] font-semibold text-[#172B46] group-hover:text-[#B08D57] transition-colors leading-snug line-clamp-2">
+                  <Link href={`/insights/${article.slug}`}>
+                    {article.title}
+                  </Link>
+                </h3>
+
+                <p className="text-[14px] text-[#172B46]/78 font-normal leading-relaxed line-clamp-3">
+                  {article.excerpt}
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-[#E5DFD5]/70">
+                <Link
+                  href={`/insights/${article.slug}`}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#172B46] hover:text-[#B08D57] transition-colors"
+                >
+                  <span>Read Article</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#B08D57] group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+function HomeInsightsFallback() {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 animate-pulse">
+      {[1, 2, 3].map((i) => (
+        <div
+          key={i}
+          className="h-96 bg-[#F7F5F0]/60 border border-[#E5DFD5] rounded-sm"
+        />
+      ))}
     </div>
   );
 }
