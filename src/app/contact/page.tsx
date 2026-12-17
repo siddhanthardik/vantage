@@ -199,15 +199,15 @@ export default function ContactPage() {
             </div>
 
             {/* Right Background Graphic / Office Signage */}
-            <div className="lg:col-span-5 hidden lg:block relative h-[260px] rounded-xl overflow-hidden shadow-sm border border-[#E5DFD5]">
+            <div className="lg:col-span-5 relative w-full aspect-[3/2] sm:aspect-[16/10] lg:aspect-[4/3] rounded-sm overflow-hidden shadow-sm border border-[#E5DFD5] bg-[#FAF8F5]">
               <Image
                 src="/images/about/vantage-headquarters.png"
-                alt="Vantage Wealth Headquarters"
+                alt="Vantage Wealth headquarters building"
                 fill
-                sizes="40vw"
+                sizes="(max-width: 1024px) 100vw, 42vw"
                 className="object-cover object-center"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#172B46]/40 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#172B46]/25 via-transparent to-transparent pointer-events-none" />
             </div>
           </div>
         </div>
