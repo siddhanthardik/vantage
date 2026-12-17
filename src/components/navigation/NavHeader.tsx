@@ -13,7 +13,7 @@ import { getPublishedServices } from "@/server/repositories/serviceRepository";
  */
 export function NavHeaderFallback() {
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E5DFD5]">
+    <header className="sticky top-0 z-50 w-full bg-[#FFFFFF] border-b border-[#E5DFD5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-22 sm:h-24 lg:h-28 gap-2 sm:gap-3 xl:gap-4 min-w-0">
           {/* Logo */}
