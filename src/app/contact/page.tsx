@@ -201,8 +201,8 @@ export default function ContactPage() {
             {/* Right Background Graphic / Office Signage */}
             <div className="lg:col-span-5 relative w-full aspect-[3/2] sm:aspect-[16/10] lg:aspect-[4/3] rounded-sm overflow-hidden shadow-sm border border-[#E5DFD5] bg-[#FAF8F5]">
               <Image
-                src="/images/about/vantage-headquarters.png"
-                alt="Vantage Wealth headquarters building"
+                src="/images/vantage-headquarters-contact.webp"
+                alt="Vantage Wealth corporate headquarters"
                 fill
                 sizes="(max-width: 1024px) 100vw, 42vw"
                 className="object-cover object-center"
