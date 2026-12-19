@@ -78,32 +78,32 @@ export function NavFooterFallback() {
             <ul className="space-y-2.5 text-[14px] text-[#172B46]/80 font-normal">
               <li>
                 <Link href="/services/risk-management-insurance" className="hover:text-[#B08D57] transition-colors">
-                  Risk Management &amp; Insurance Solutions
+                  Insurance &amp; Financial Protection
                 </Link>
               </li>
               <li>
                 <Link href="/services/investment-solutions" className="hover:text-[#B08D57] transition-colors">
-                  Investment Solutions &amp; Portfolio Advisory
+                  Investment Solutions &amp; Portfolio Review
                 </Link>
               </li>
               <li>
                 <Link href="/services/tax-advisory" className="hover:text-[#B08D57] transition-colors">
-                  Tax Advisory &amp; Tax Compliance
+                  Tax Planning &amp; Return Filing
                 </Link>
               </li>
               <li>
                 <Link href="/services/strategic-financing" className="hover:text-[#B08D57] transition-colors">
-                  Strategic Financing &amp; Liability Solutions
+                  Loans &amp; Debt Solutions
                 </Link>
               </li>
               <li>
                 <Link href="/services/retirement-planning" className="hover:text-[#B08D57] transition-colors">
-                  Retirement Planning
+                  Retirement Planning &amp; Income Strategies
                 </Link>
               </li>
               <li>
                 <Link href="/services/ongoing-portfolio-reviews" className="hover:text-[#B08D57] transition-colors">
-                  Ongoing Portfolio Reviews
+                  Portfolio Review &amp; Monitoring
                 </Link>
               </li>
             </ul>

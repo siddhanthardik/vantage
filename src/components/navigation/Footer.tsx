@@ -25,12 +25,12 @@ export default function Footer({ services = [], settings }: FooterProps) {
 
   // Canonical 6 Core Solutions per Vantage Wealth Architecture
   const defaultSolutions = [
-    { title: "Risk Management & Insurance Solutions", slug: "risk-management-insurance" },
-    { title: "Investment Solutions & Portfolio Advisory", slug: "investment-solutions" },
-    { title: "Tax Advisory & Tax Compliance", slug: "tax-advisory" },
-    { title: "Strategic Financing & Liability Solutions", slug: "strategic-financing" },
-    { title: "Retirement Planning", slug: "retirement-planning" },
-    { title: "Ongoing Portfolio Reviews", slug: "ongoing-portfolio-reviews" },
+    { title: "Insurance & Financial Protection", slug: "risk-management-insurance" },
+    { title: "Investment Solutions & Portfolio Review", slug: "investment-solutions" },
+    { title: "Tax Planning & Return Filing", slug: "tax-advisory" },
+    { title: "Loans & Debt Solutions", slug: "strategic-financing" },
+    { title: "Retirement Planning & Income Strategies", slug: "retirement-planning" },
+    { title: "Portfolio Review & Monitoring", slug: "ongoing-portfolio-reviews" },
   ];
 
   const displayServices = services.length > 0 ? services : defaultSolutions;
@@ -103,36 +103,16 @@ export default function Footer({ services = [], settings }: FooterProps) {
               Our Services
             </h4>
             <ul className="space-y-2.5 text-[14px] text-[#172B46]/80 font-normal">
-              <li>
-                <Link href="/services/risk-management-insurance" className="hover:text-[#B08D57] transition-colors">
-                  Risk Management &amp; Insurance
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/investment-solutions" className="hover:text-[#B08D57] transition-colors">
-                  Investment Solutions
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/tax-advisory" className="hover:text-[#B08D57] transition-colors">
-                  Tax Advisory
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/strategic-financing" className="hover:text-[#B08D57] transition-colors">
-                  Strategic Financing
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/retirement-planning" className="hover:text-[#B08D57] transition-colors">
-                  Retirement Planning
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/ongoing-portfolio-reviews" className="hover:text-[#B08D57] transition-colors">
-                  Ongoing Portfolio Reviews
-                </Link>
-              </li>
+              {displayServices.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    href={`/services/${item.slug}`}
+                    className="hover:text-[#B08D57] transition-colors"
+                  >
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
