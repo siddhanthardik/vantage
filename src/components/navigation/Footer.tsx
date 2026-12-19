@@ -45,7 +45,7 @@ export default function Footer({ services = [], settings }: FooterProps) {
             <Link href="/" className="inline-block">
               <div className="relative w-60 sm:w-64 h-24">
                 <Image
-                  src="/images/vantage-wealth-logo.webp"
+                  src="/images/vantage-wealth-logo.webp?v=20261219"
                   alt="Vantage Wealth — Protect, Perform, Preserve"
                   fill
                   sizes="(max-width: 640px) 240px, 256px"

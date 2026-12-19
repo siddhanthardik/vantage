@@ -44,7 +44,7 @@ export default function Header({ services = [] }: HeaderProps) {
           <Link href="/" className="flex items-center group py-1 min-w-0 flex-1 max-w-[193px] sm:flex-none sm:max-w-none sm:shrink-0">
             <div className="relative w-full h-[69px] sm:w-[236px] sm:h-[80px] lg:w-[279px] lg:h-[88px]">
               <Image
-                src="/images/vantage-wealth-logo.webp"
+                src="/images/vantage-wealth-logo.webp?v=20261219"
                 alt="Vantage Wealth — Protect, Perform, Preserve"
                 fill
                 priority

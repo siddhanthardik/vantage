@@ -59,7 +59,7 @@ export default function AdminLoginPage() {
             <Link href="/" title="Vantage Wealth">
               <div className="relative w-56 sm:w-64 h-14 sm:h-16">
                 <Image
-                  src="/images/vantage-wealth-logo.webp"
+                  src="/images/vantage-wealth-logo.webp?v=20261219"
                   alt="Vantage Wealth — Protect, Perform, Preserve"
                   fill
                   priority

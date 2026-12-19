@@ -237,7 +237,7 @@ export default function AdminLayoutShell({
             <div className="flex items-center justify-between gap-2">
               <div className="relative w-36 h-9">
                 <Image
-                  src="/images/vantage-wealth-logo.webp"
+                  src="/images/vantage-wealth-logo.webp?v=20261219"
                   alt="Vantage Wealth — Protect, Perform, Preserve"
                   fill
                   priority
@@ -301,7 +301,7 @@ export default function AdminLayoutShell({
               <div className="bg-[#FFFFFF] px-3 py-2 rounded-sm border border-[#B08D57]/30 flex-1 mr-2">
                 <div className="relative w-32 h-8">
                   <Image
-                    src="/images/vantage-wealth-logo.webp"
+                    src="/images/vantage-wealth-logo.webp?v=20261219"
                     alt="Vantage Wealth — Protect, Perform, Preserve"
                     fill
                     sizes="128px"
